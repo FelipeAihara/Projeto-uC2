@@ -1,0 +1,75 @@
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           ARM
+  Version:                           0x1
+  Entry point address:               0xbd1
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          490976 (bytes into file)
+  Flags:                             0x5000200, Version5 EABI, soft-float ABI
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         6
+  Size of section headers:           40 (bytes)
+  Number of section headers:         29
+  Section header string table index: 28
+
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] rom_start         PROGBITS        00000000 0000f4 000410 00 WAX  0   0  4
+  [ 2] text              PROGBITS        00000410 000504 002e7c 00  AX  0   0  4
+  [ 3] initlevel         PROGBITS        0000328c 003380 000088 00   A  0   0  4
+  [ 4] device_area       PROGBITS        00003314 003408 00016c 00   A  0   0  4
+  [ 5] sw_isr_table      PROGBITS        00003480 003574 000100 00   A  0   0  4
+  [ 6] device_api_area   PROGBITS        00003580 003674 000070 00   A  0   0  4
+  [ 7] tbss              NOBITS          000035f0 0036e4 000004 00 WAT  0   0  4
+  [ 8] rodata            PROGBITS        000035f0 0036e4 0004d8 00   A  0   0  4
+  [ 9] .ramfunc          PROGBITS        1ffff000 003c14 000000 00   W  0   0  1
+  [10] datas             PROGBITS        1ffff000 003bc0 000034 00  WA  0   0  8
+  [11] device_states     PROGBITS        1ffff034 003bf4 00001c 00  WA  0   0  1
+  [12] .comment          PROGBITS        00000000 003c14 00001f 01  MS  0   0  1
+  [13] .debug_aranges    PROGBITS        00000000 003c38 000f68 00      0   0  8
+  [14] .debug_info       PROGBITS        00000000 004ba0 02ad78 00      0   0  1
+  [15] .debug_abbrev     PROGBITS        00000000 02f918 009103 00      0   0  1
+  [16] .debug_line       PROGBITS        00000000 038a1b 0190fc 00      0   0  1
+  [17] .debug_frame      PROGBITS        00000000 051b18 0020fc 00      0   0  4
+  [18] .debug_str        PROGBITS        00000000 053c14 008e89 01  MS  0   0  1
+  [19] .debug_line_str   PROGBITS        00000000 05ca9d 000121 01  MS  0   0  1
+  [20] .debug_loclists   PROGBITS        00000000 05cbbe 00bd3c 00      0   0  1
+  [21] .debug_rnglists   PROGBITS        00000000 0688fa 001b64 00      0   0  1
+  [22] .ARM.attributes   ARM_ATTRIBUTES  00000000 06a45e 000030 00      0   0  1
+  [23] .last_section     PROGBITS        00003b18 003c10 000004 00  WA  0   0  4
+  [24] bss               NOBITS          1ffff050 003c18 000256 00  WA  0   0  8
+  [25] noinit            NOBITS          1ffff2a8 003c18 000d00 00  WA  0   0  8
+  [26] .symtab           SYMTAB          00000000 06a490 006790 10     27 647  4
+  [27] .strtab           STRTAB          00000000 070c20 00708d 00      0   0  1
+  [28] .shstrtab         STRTAB          00000000 077cad 000131 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), y (purecode), p (processor specific)
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x0000f4 0x00000000 0x00000000 0x03ac8 0x03ac8 RWE 0x4
+  LOAD           0x003bc0 0x1ffff000 0x00003ac8 0x00050 0x00050 RW  0x8
+  LOAD           0x003c10 0x00003b18 0x00003b18 0x00004 0x00004 RW  0x4
+  LOAD           0x000000 0x1ffff050 0x1ffff050 0x00000 0x00f58 RW  0x8
+  TLS            0x0036e4 0x000035f0 0x000035f0 0x00000 0x00004 R   0x4
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     rom_start text initlevel device_area sw_isr_table device_api_area rodata 
+   01     datas device_states 
+   02     .last_section 
+   03     bss noinit 
+   04     tbss 
+   05     

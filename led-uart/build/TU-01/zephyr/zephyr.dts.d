@@ -1,0 +1,27 @@
+empty_file.o: \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/misc/empty_file.c \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/dts/common/mem.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/dts/common/freq.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/dts/arm/armv6-m.dtsi \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/dts/common/skeleton.dtsi \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/adc/adc.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/dt-util.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_macro.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_internal.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_loops.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_listify.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_internal_is_eq.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_internal_util_inc.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_internal_util_dec.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/sys/util_internal_util_x2.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/clock/kinetis_sim.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/clock/kinetis_mcg.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/gpio/gpio.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/i2c/i2c.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi \
+ /home/fyaih/engenharia/projetos/zephyrproject/modules/hal/nxp/dts/nxp/kinetis/kl2x/pinctrl/MKL25Z128VLK4-pinctrl.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/modules/hal/nxp/dts/nxp/kinetis/kl2x/pinctrl/MKL27Z256VLH4-pinctrl.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/gpio/arduino-header-r3.h \
+ /home/fyaih/engenharia/projetos/zephyrproject/zephyr/include/zephyr/dt-bindings/input/input-event-codes.h

@@ -1,0 +1,553 @@
+/dts-v1/;
+
+/* node '/' defined in zephyr/dts/common/skeleton.dtsi:9 */
+/ {
+	#address-cells = < 0x1 >;          /* in zephyr/dts/common/skeleton.dtsi:10 */
+	#size-cells = < 0x1 >;             /* in zephyr/dts/common/skeleton.dtsi:11 */
+	compatible = "nxp,frdm-kl25z",
+	             "nxp,kl25z",
+	             "nxp,mkl25z4";        /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:15 */
+	model = "NXP Freedom KL25Z board"; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:16 */
+
+	/* node '/chosen' defined in zephyr/dts/common/skeleton.dtsi:13 */
+	chosen {
+		zephyr,flash-controller = &ftfa; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:18 */
+		zephyr,sram = &sram0;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:28 */
+		zephyr,flash = &flash0;          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:29 */
+		zephyr,console = &uart0;         /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:30 */
+		zephyr,shell-uart = &uart0;      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:31 */
+	};
+
+	/* node '/aliases' defined in zephyr/dts/common/skeleton.dtsi:15 */
+	aliases {
+		led0 = &green_led;    /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:19 */
+		led1 = &blue_led;     /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:20 */
+		led2 = &red_led;      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:21 */
+		sw0 = &user_button_0; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:22 */
+		sw1 = &user_button_1; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:23 */
+		accel0 = &mma8451q;   /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:24 */
+	};
+
+	/* node '/soc' defined in zephyr/dts/arm/armv6-m.dtsi:6 */
+	soc {
+		compatible = "simple-bus";    /* in zephyr/dts/arm/armv6-m.dtsi:7 */
+		ranges;                       /* in zephyr/dts/arm/armv6-m.dtsi:8 */
+		#address-cells = < 0x1 >;     /* in zephyr/dts/arm/armv6-m.dtsi:9 */
+		#size-cells = < 0x1 >;        /* in zephyr/dts/arm/armv6-m.dtsi:10 */
+		interrupt-parent = < &nvic >; /* in zephyr/dts/arm/armv6-m.dtsi:11 */
+
+		/* node '/soc/timer@e000e010' defined in zephyr/dts/arm/armv6-m.dtsi:13 */
+		systick: timer@e000e010 {
+			compatible = "arm,armv6m-systick"; /* in zephyr/dts/arm/armv6-m.dtsi:14 */
+			reg = < 0xe000e010 0x10 >;         /* in zephyr/dts/arm/armv6-m.dtsi:15 */
+		};
+
+		/* node '/soc/interrupt-controller@e000e100' defined in zephyr/dts/arm/armv6-m.dtsi:18 */
+		nvic: interrupt-controller@e000e100 {
+			compatible = "arm,v6m-nvic";         /* in zephyr/dts/arm/armv6-m.dtsi:19 */
+			reg = < 0xe000e100 0xc00 >;          /* in zephyr/dts/arm/armv6-m.dtsi:20 */
+			#address-cells = < 0x1 >;            /* in zephyr/dts/arm/armv6-m.dtsi:21 */
+			interrupt-controller;                /* in zephyr/dts/arm/armv6-m.dtsi:22 */
+			#interrupt-cells = < 0x2 >;          /* in zephyr/dts/arm/armv6-m.dtsi:23 */
+			arm,num-irq-priority-bits = < 0x2 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:279 */
+			phandle = < 0x1 >;                   /* in zephyr/dts/arm/armv6-m.dtsi:11 */
+		};
+
+		/* node '/soc/flash-controller@40020000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:39 */
+		ftfa: flash-controller@40020000 {
+			compatible = "nxp,kinetis-ftfa"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:40 */
+			reg = < 0x40020000 0x14 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:41 */
+			interrupts = < 0x5 0x0 >;        /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:42 */
+			#address-cells = < 0x1 >;        /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:44 */
+			#size-cells = < 0x1 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:45 */
+			status = "disabled";             /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:46 */
+
+			/* node '/soc/flash-controller@40020000/flash@0' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:48 */
+			flash0: flash@0 {
+				compatible = "soc-nv-flash";  /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:49 */
+				reg = < 0x0 0x20000 >;        /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:50 */
+				erase-block-size = < 0x400 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:51 */
+				write-block-size = < 0x4 >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:52 */
+			};
+		};
+
+		/* node '/soc/pwm@40038000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:56 */
+		tpm0: pwm@40038000 {
+			compatible = "nxp,kinetis-tpm";           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:57 */
+			reg = < 0x40038000 0x1000 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:58 */
+			interrupts = < 0x11 0x0 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:59 */
+			clocks = < &sim 0x81e60400 0x103c 0x18 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:61 */
+			prescaler = < 0x1 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:62 */
+			#pwm-cells = < 0x3 >;                     /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:64 */
+			pinctrl-0 = < &tpm0_default >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:153 */
+			pinctrl-names = "default";                /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:154 */
+			status = "okay";                          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:155 */
+		};
+
+		/* node '/soc/pwm@40039000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:69 */
+		tpm1: pwm@40039000 {
+			compatible = "nxp,kinetis-tpm";           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:70 */
+			reg = < 0x40039000 0x1000 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:71 */
+			interrupts = < 0x12 0x0 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:72 */
+			clocks = < &sim 0x81e64400 0x103c 0x19 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:74 */
+			prescaler = < 0x1 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:75 */
+			#pwm-cells = < 0x3 >;                     /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:77 */
+			pinctrl-0 = < &tpm1_default >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:159 */
+			pinctrl-names = "default";                /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:160 */
+			status = "disabled";                      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:161 */
+		};
+
+		/* node '/soc/pwm@4003a000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:82 */
+		tpm2: pwm@4003a000 {
+			compatible = "nxp,kinetis-tpm";           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:83 */
+			reg = < 0x4003a000 0x1000 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:84 */
+			interrupts = < 0x13 0x0 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:85 */
+			clocks = < &sim 0x81e68400 0x103c 0x1a >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:87 */
+			prescaler = < 0x1 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:88 */
+			#pwm-cells = < 0x3 >;                     /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:90 */
+			pinctrl-0 = < &tpm2_default >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:165 */
+			pinctrl-names = "default";                /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:166 */
+			status = "disabled";                      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:167 */
+		};
+
+		/* node '/soc/adc@4003b000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:95 */
+		adc0: adc@4003b000 {
+			compatible = "nxp,kinetis-adc16"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:96 */
+			reg = < 0x4003b000 0x70 >;        /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:97 */
+			interrupts = < 0xf 0x0 >;         /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:98 */
+			#io-channel-cells = < 0x1 >;      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:99 */
+			pinctrl-0 = < &adc0_default >;    /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:113 */
+			pinctrl-names = "default";        /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:114 */
+			status = "okay";                  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:115 */
+		};
+
+		/* node '/soc/sim@40047000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:103 */
+		sim: sim@40047000 {
+			compatible = "nxp,kinetis-sim",
+			             "nxp,sim-uuid";    /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:104 */
+			reg = < 0x40047000 0x1060 >;    /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:105 */
+			#clock-cells = < 0x3 >;         /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:106 */
+			pllfll-select = < 0x1 >;        /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:100 */
+			er32k-select = < 0x3 >;         /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:101 */
+			phandle = < 0x2 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:61 */
+
+			/* node '/soc/sim@40047000/core_clk' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:108 */
+			core_clk {
+				compatible = "fixed-factor-clock"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:109 */
+				clocks = < &mcg 0x1 >;             /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:110 */
+				clock-div = < 0x2 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:111 */
+				#clock-cells = < 0x0 >;            /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:112 */
+			};
+
+			/* node '/soc/sim@40047000/flash_clk' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:115 */
+			flash_clk {
+				compatible = "fixed-factor-clock"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:116 */
+				clocks = < &mcg 0x1 >;             /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:117 */
+				clock-div = < 0x2 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:118 */
+				#clock-cells = < 0x0 >;            /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:119 */
+			};
+		};
+
+		/* node '/soc/pinmux@40049000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:123 */
+		porta: pinmux@40049000 {
+			compatible = "nxp,port-pinmux";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:124 */
+			reg = < 0x40049000 0xd0 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:125 */
+			clocks = < &sim 0x81c24400 0x1038 0x9 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:126 */
+			phandle = < 0xf >;                       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:230 */
+		};
+
+		/* node '/soc/pinmux@4004a000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:129 */
+		portb: pinmux@4004a000 {
+			compatible = "nxp,port-pinmux";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:130 */
+			reg = < 0x4004a000 0xd0 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:131 */
+			clocks = < &sim 0x81c28400 0x1038 0xa >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:132 */
+			phandle = < 0x10 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:239 */
+		};
+
+		/* node '/soc/pinmux@4004b000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:135 */
+		portc: pinmux@4004b000 {
+			compatible = "nxp,port-pinmux";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:136 */
+			reg = < 0x4004b000 0xd0 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:137 */
+			clocks = < &sim 0x81c2c400 0x1038 0xb >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:138 */
+			phandle = < 0x11 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:248 */
+		};
+
+		/* node '/soc/pinmux@4004c000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:141 */
+		portd: pinmux@4004c000 {
+			compatible = "nxp,port-pinmux";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:142 */
+			reg = < 0x4004c000 0xd0 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:143 */
+			clocks = < &sim 0x81c30400 0x1038 0xc >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:144 */
+			phandle = < 0x12 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:258 */
+		};
+
+		/* node '/soc/pinmux@4004d000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:147 */
+		porte: pinmux@4004d000 {
+			compatible = "nxp,port-pinmux";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:148 */
+			reg = < 0x4004d000 0xd0 >;               /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:149 */
+			clocks = < &sim 0x81c34400 0x1038 0xd >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:150 */
+			phandle = < 0x13 >;                      /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:267 */
+		};
+
+		/* node '/soc/clock-controller@40064000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:153 */
+		mcg: clock-controller@40064000 {
+			compatible = "nxp,kinetis-mcg"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:154 */
+			reg = < 0x40064000 0xd >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:155 */
+			#clock-cells = < 0x1 >;         /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:156 */
+			phandle = < 0x7 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:110 */
+		};
+
+		/* node '/soc/i2c@40066000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:159 */
+		i2c0: i2c@40066000 {
+			compatible = "nxp,kinetis-i2c";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:160 */
+			reg = < 0x40066000 0x1000 >;             /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:161 */
+			clock-frequency = < 0x186a0 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:162 */
+			#address-cells = < 0x1 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:163 */
+			#size-cells = < 0x0 >;                   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:164 */
+			interrupts = < 0x8 0x0 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:165 */
+			clocks = < &sim 0x81a18400 0x1034 0x6 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:166 */
+			pinctrl-0 = < &i2c0_default >;           /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:119 */
+			pinctrl-names = "default";               /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:120 */
+			status = "okay";                         /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:121 */
+
+			/* node '/soc/i2c@40066000/mma8451q@1d' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:123 */
+			mma8451q: mma8451q@1d {
+				compatible = "nxp,fxos8700",
+				             "nxp,mma8451q";     /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:124 */
+				reg = < 0x1d >;                  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:125 */
+				int1-gpios = < &gpioa 0xe 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:126 */
+				int2-gpios = < &gpioa 0xf 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:127 */
+			};
+		};
+
+		/* node '/soc/i2c@40067000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:170 */
+		i2c1: i2c@40067000 {
+			compatible = "nxp,kinetis-i2c";          /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:171 */
+			reg = < 0x40067000 0x1000 >;             /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:172 */
+			clock-frequency = < 0x186a0 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:173 */
+			#address-cells = < 0x1 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:174 */
+			#size-cells = < 0x0 >;                   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:175 */
+			interrupts = < 0x9 0x0 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:176 */
+			clocks = < &sim 0x81a1c400 0x1034 0x7 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:177 */
+			status = "disabled";                     /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:178 */
+		};
+
+		/* node '/soc/uart@4006a000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:181 */
+		uart0: uart@4006a000 {
+			compatible = "nxp,kinetis-lpsci";        /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:182 */
+			reg = < 0x4006a000 0xc >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:183 */
+			interrupts = < 0xc 0x0 >;                /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:184 */
+			clocks = < &sim 0x81a28000 0x1034 0xa >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:185 */
+			current-speed = < 0x1c200 >;             /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:132 */
+			pinctrl-0 = < &uart0_default >;          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:133 */
+			pinctrl-names = "default";               /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:134 */
+			status = "okay";                         /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:135 */
+		};
+
+		/* node '/soc/usbd@40072000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:190 */
+		usbotg: zephyr_udc0: usbd@40072000 {
+			reg = < 0x40072000 0x1000 >;     /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:192 */
+			interrupts = < 0x18 0x1 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:193 */
+			interrupt-names = "usb_otg";     /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:194 */
+			compatible = "nxp,kinetis-usbd"; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:191 */
+			num-bidir-endpoints = < 0x8 >;   /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:192 */
+			status = "okay";                 /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:193 */
+		};
+
+		/* node '/soc/spi@40076000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:199 */
+		spi0: spi@40076000 {
+			compatible = "nxp,kinetis-l-spi";         /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:200 */
+			reg = < 0x40076000 0x1000 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:201 */
+			clocks = < &sim 0x81a58400 0x1034 0x16 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:202 */
+			#address-cells = < 0x1 >;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:203 */
+			#size-cells = < 0x0 >;                    /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:204 */
+			pinctrl-0 = < &spi0_default >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:139 */
+			pinctrl-names = "default";                /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:140 */
+			cs-gpios = < &gpioc 0x4 0x1 >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:141 */
+			status = "okay";                          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:142 */
+		};
+
+		/* node '/soc/spi@40077000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:209 */
+		spi1: spi@40077000 {
+			compatible = "nxp,kinetis-l-spi";         /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:210 */
+			reg = < 0x40077000 0x1000 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:211 */
+			clocks = < &sim 0x81a5c000 0x1034 0x17 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:212 */
+			#address-cells = < 0x1 >;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:213 */
+			#size-cells = < 0x0 >;                    /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:214 */
+			pinctrl-0 = < &spi1_default >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:146 */
+			pinctrl-names = "default";                /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:147 */
+			cs-gpios = < &gpioe 0x5 0x1 >;            /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:148 */
+			status = "okay";                          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:149 */
+		};
+
+		/* node '/soc/rcm@4007f000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:219 */
+		rcm: rcm@4007f000 {
+			compatible = "nxp,rcm-hwinfo"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:220 */
+			reg = < 0x4007f000 0x1000 >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:221 */
+		};
+
+		/* node '/soc/gpio@400ff000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:224 */
+		gpioa: gpio@400ff000 {
+			compatible = "nxp,kinetis-gpio"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:225 */
+			reg = < 0x400ff000 0x40 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:226 */
+			interrupts = < 0x1e 0x2 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:227 */
+			gpio-controller;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:228 */
+			#gpio-cells = < 0x2 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:229 */
+			nxp,kinetis-port = < &porta >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:230 */
+			status = "okay";                 /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:171 */
+			phandle = < 0x9 >;               /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:126 */
+		};
+
+		/* node '/soc/gpio@400ff040' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:234 */
+		gpiob: gpio@400ff040 {
+			compatible = "nxp,kinetis-gpio"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:235 */
+			reg = < 0x400ff040 0x40 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:236 */
+			gpio-controller;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:237 */
+			#gpio-cells = < 0x2 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:238 */
+			nxp,kinetis-port = < &portb >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:239 */
+			status = "okay";                 /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:175 */
+			phandle = < 0x14 >;              /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:38 */
+		};
+
+		/* node '/soc/gpio@400ff080' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:243 */
+		gpioc: gpio@400ff080 {
+			compatible = "nxp,kinetis-gpio"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:244 */
+			reg = < 0x400ff080 0x40 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:245 */
+			gpio-controller;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:246 */
+			#gpio-cells = < 0x2 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:247 */
+			nxp,kinetis-port = < &portc >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:248 */
+			status = "okay";                 /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:179 */
+			phandle = < 0xc >;               /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:141 */
+		};
+
+		/* node '/soc/gpio@400ff0c0' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:252 */
+		gpiod: gpio@400ff0c0 {
+			compatible = "nxp,kinetis-gpio"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:253 */
+			reg = < 0x400ff0c0 0x40 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:254 */
+			interrupts = < 0x1f 0x2 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:255 */
+			gpio-controller;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:256 */
+			#gpio-cells = < 0x2 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:257 */
+			nxp,kinetis-port = < &portd >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:258 */
+			status = "okay";                 /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:183 */
+			phandle = < 0x15 >;              /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:48 */
+		};
+
+		/* node '/soc/gpio@400ff100' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:262 */
+		gpioe: gpio@400ff100 {
+			compatible = "nxp,kinetis-gpio"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:263 */
+			reg = < 0x400ff100 0x40 >;       /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:264 */
+			gpio-controller;                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:265 */
+			#gpio-cells = < 0x2 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:266 */
+			nxp,kinetis-port = < &porte >;   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:267 */
+			status = "okay";                 /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:187 */
+			phandle = < 0xe >;               /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:148 */
+		};
+	};
+
+	/* node '/cpus' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:21 */
+	cpus {
+		#address-cells = < 0x1 >;           /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:22 */
+		#size-cells = < 0x0 >;              /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:23 */
+		timebase-frequency = < 0x2dc6c00 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:105 */
+
+		/* node '/cpus/cpu@0' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:25 */
+		cpu0: cpu@0 {
+			compatible = "arm,cortex-m0+";   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:26 */
+			reg = < 0x0 >;                   /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:27 */
+			device_type = "cpu";             /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:28 */
+			clock-frequency = < 0x2dc6c00 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:109 */
+		};
+	};
+
+	/* node '/pinctrl' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:33 */
+	pinctrl: pinctrl {
+		compatible = "nxp,port-pinctrl"; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:34 */
+		status = "okay";                 /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:35 */
+
+		/* node '/pinctrl/adc0_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:12 */
+		adc0_default: adc0_default {
+			phandle = < 0x6 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:113 */
+
+			/* node '/pinctrl/adc0_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:13 */
+			group0 {
+				pinmux = < 0x10800000 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:14 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:15 */
+				slew-rate = "slow";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:16 */
+			};
+		};
+
+		/* node '/pinctrl/i2c0_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:20 */
+		i2c0_default: i2c0_default {
+			phandle = < 0x8 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:119 */
+
+			/* node '/pinctrl/i2c0_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:21 */
+			group0 {
+				pinmux = < 0x46000500 >,
+				         < 0x46400500 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:22 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:24 */
+				slew-rate = "slow";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:25 */
+			};
+		};
+
+		/* node '/pinctrl/uart0_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:29 */
+		uart0_default: uart0_default {
+			phandle = < 0xa >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:133 */
+
+			/* node '/pinctrl/uart0_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:30 */
+			group0 {
+				pinmux = < 0x400200 >,
+				         < 0x800200 >;  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:31 */
+				drive-strength = "low"; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:33 */
+				slew-rate = "slow";     /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:34 */
+			};
+		};
+
+		/* node '/pinctrl/spi0_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:38 */
+		spi0_default: spi0_default {
+			phandle = < 0xb >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:139 */
+
+			/* node '/pinctrl/spi0_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:39 */
+			group0 {
+				pinmux = < 0x21400200 >,
+				         < 0x21800200 >,
+				         < 0x21c00200 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:40 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:43 */
+				slew-rate = "slow";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:44 */
+			};
+		};
+
+		/* node '/pinctrl/spi1_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:48 */
+		spi1_default: spi1_default {
+			phandle = < 0xd >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:146 */
+
+			/* node '/pinctrl/spi1_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:49 */
+			group0 {
+				pinmux = < 0x40800200 >,
+				         < 0x40400200 >,
+				         < 0x40c00200 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:50 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:53 */
+				slew-rate = "slow";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:54 */
+			};
+		};
+
+		/* node '/pinctrl/tpm0_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:58 */
+		tpm0_default: tpm0_default {
+			phandle = < 0x3 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:153 */
+
+			/* node '/pinctrl/tpm0_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:59 */
+			group0 {
+				pinmux = < 0x30000400 >,
+				         < 0x30400400 >,
+				         < 0x30800400 >,
+				         < 0x30c00400 >,
+				         < 0x31000400 >,
+				         < 0x31400400 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:60 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:66 */
+				slew-rate = "fast";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:67 */
+			};
+		};
+
+		/* node '/pinctrl/tpm1_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:71 */
+		tpm1_default: tpm1_default {
+			phandle = < 0x4 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:159 */
+
+			/* node '/pinctrl/tpm1_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:72 */
+			group0 {
+				pinmux = < 0x45000300 >,
+				         < 0x45400300 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:73 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:75 */
+				slew-rate = "fast";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:76 */
+			};
+		};
+
+		/* node '/pinctrl/tpm2_default' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:80 */
+		tpm2_default: tpm2_default {
+			phandle = < 0x5 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:165 */
+
+			/* node '/pinctrl/tpm2_default/group0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:81 */
+			group0 {
+				pinmux = < 0x45800300 >,
+				         < 0x45c00300 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:82 */
+				drive-strength = "low";  /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:84 */
+				slew-rate = "fast";      /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z-pinctrl.dtsi:85 */
+			};
+		};
+	};
+
+	/* node '/memory@1ffff000' defined in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:272 */
+	sram0: memory@1ffff000 {
+		compatible = "mmio-sram";    /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:273 */
+		reg = < 0x1ffff000 0x4000 >; /* in zephyr/dts/arm/nxp/kinetis/kl2x/nxp_kl25z.dtsi:274 */
+	};
+
+	/* node '/leds' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:34 */
+	leds {
+		compatible = "gpio-leds"; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:35 */
+
+		/* node '/leds/led_0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:37 */
+		red_led: led_0 {
+			gpios = < &gpiob 0x12 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:38 */
+			label = "User LD1";          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:39 */
+		};
+
+		/* node '/leds/led_1' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:42 */
+		green_led: led_1 {
+			gpios = < &gpiob 0x13 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:43 */
+			label = "User LD2";          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:44 */
+		};
+
+		/* node '/leds/led_2' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:47 */
+		blue_led: led_2 {
+			gpios = < &gpiod 0x1 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:48 */
+			label = "User LD3";         /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:49 */
+		};
+	};
+
+	/* node '/gpio_keys' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:53 */
+	gpio_keys {
+		compatible = "gpio-keys"; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:54 */
+
+		/* node '/gpio_keys/button_0' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:56 */
+		user_button_0: button_0 {
+			label = "User SW0";          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:57 */
+			gpios = < &gpioa 0x10 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:58 */
+			zephyr,code = < 0xb >;       /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:59 */
+		};
+
+		/* node '/gpio_keys/button_1' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:62 */
+		user_button_1: button_1 {
+			label = "User SW1";          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:63 */
+			gpios = < &gpioa 0x11 0x1 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:64 */
+			zephyr,code = < 0x2 >;       /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:65 */
+		};
+	};
+
+	/* node '/connector' defined in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:69 */
+	arduino_header: connector {
+		compatible = "arduino-header-r3";          /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:70 */
+		#gpio-cells = < 0x2 >;                     /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:71 */
+		gpio-map-mask = < 0xffffffff 0xffffffc0 >; /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:72 */
+		gpio-map-pass-thru = < 0x0 0x3f >;         /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:73 */
+		gpio-map = < 0x0 0x0 &gpiob 0x0 0x0 >,
+		           < 0x1 0x0 &gpiob 0x1 0x0 >,
+		           < 0x2 0x0 &gpiob 0x2 0x0 >,
+		           < 0x3 0x0 &gpiob 0x3 0x0 >,
+		           < 0x4 0x0 &gpioc 0x2 0x0 >,
+		           < 0x5 0x0 &gpioc 0x1 0x0 >,
+		           < 0x6 0x0 &gpioa 0x1 0x0 >,
+		           < 0x7 0x0 &gpioa 0x2 0x0 >,
+		           < 0x8 0x0 &gpiod 0x4 0x0 >,
+		           < 0x9 0x0 &gpioa 0xc 0x0 >,
+		           < 0xa 0x0 &gpioa 0x4 0x0 >,
+		           < 0xb 0x0 &gpioa 0x5 0x0 >,
+		           < 0xc 0x0 &gpioc 0x8 0x0 >,
+		           < 0xd 0x0 &gpioc 0x9 0x0 >,
+		           < 0xe 0x0 &gpioa 0xd 0x0 >,
+		           < 0xf 0x0 &gpiod 0x5 0x0 >,
+		           < 0x10 0x0 &gpiod 0x0 0x0 >,
+		           < 0x11 0x0 &gpiod 0x2 0x0 >,
+		           < 0x12 0x0 &gpiod 0x3 0x0 >,
+		           < 0x13 0x0 &gpiod 0x1 0x0 >,
+		           < 0x14 0x0 &gpioe 0x0 0x0 >,
+		           < 0x15 0x0 &gpioe 0x1 0x0 >;    /* in zephyr/boards/nxp/frdm_kl25z/frdm_kl25z.dts:74 */
+	};
+};
