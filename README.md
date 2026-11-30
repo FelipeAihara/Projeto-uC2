@@ -1,39 +1,175 @@
-# PSI-Microcontroladores2-Aula01
+# PSI-Microcontroladores2-Aula10
+Atividade: Comunicação UART
 
-Atividade prática inicial da aula 1 da disciplina Microcontroladores 2 (PSI).
+# Projeto UART – Atividade em Duplas (Echo Bot + Async API)
 
-Registre sua evolução utilizando os checklists abaixo por meio de commits com mensagens descritivas:
+## 1. Informações Gerais
 
-### Setup (individual)
-- [ ] Possuo VSCode instalado
-- [ ] Possuo MCUXpresso instalado
-- [ ] Possuo PlatformIO instalado
-- [ ] Possuo cabo USB compatível com Placa Freedom
-- [ ] Possuo Placa Freedom operacional
-- [ ] Possuo Zephyr atualizado para versão 4.2
+* Dupla:
 
-Materiais para consulta: https://frdm-kl25z-com-zephyr-rtos.super.site/instalao, https://frdm-kl25z-com-zephyr-rtos.super.site/tutoriais/1-exemplo-pisca-led-rtos/atualizao-para-o-zephyr-42
+  * Integrante 1: Bernardo Machado
+  * Integrante 2: — (atividade feita individualmente). A "outra placa" é simulada pelo PC: um script Python conversa com a FRDM-KL25Z pela porta serial USB da própria placa (UART0, via DAPLink, 115200 bps), envia as entradas e confere as saídas.
 
-### Atividade Baremetal (implementação individual, validação em dupla)
-- [ ] Crie uma branch chamada baremetal
-- [ ] Compile e execute o exemplo de piscar led baremetal na placa Freedom com o Zephyr versão 4.2 (vide [https://frdm-kl25z-com-zephyr-rtos.super.site/tutoriais/2-pisca-led-simples](https://frdm-kl25z-com-zephyr-rtos.super.site/tutoriais/1-exemplo-pisca-led-rtos/atualizao-para-o-zephyr-42)). Dica: Utilize por enquanto somente o led da placa
-- [ ] Faça alterações no código para controlar dois leds: um led deve piscar a cada segundo, e o segundo led deve piscar a cada meio segundo
-- [ ] Desafio: tente fazer com que o primeiro led pisque a cada segundo, e o segundo led pisque a cada 350 ms
-- [ ] Crie um planejamento de testes para verificação do correto funcionamento, detalhando quais são os resultados esperados
-- [ ] Abra uma Pull Request
-- [ ] Seu par irá avaliar a Pull Request: adicionar sugestões em issues ou na discussão do PR (ATENÇÃO: o par deve tentar executar os testes propostos, e mesmo em caso de tudo funcionar, registrar em comentários como a validação foi realizada)
-- [ ] Após as pendências serem resolvidas, seu par irá validar as melhorias e aceitar a PR
+* Objetivo: implementar, testar e documentar aplicações de comunicação UART baseadas nos exemplos oficiais “echo_bot” e “async_api”, utilizando desenvolvimento orientado a testes, diagramas de sequência D2 e registro de evidências.
 
-### Atividade Threads (implementação individual, validação em dupla)
-- [ ] Crie uma branch chamada threads
-- [ ] Compile e execute o exemplo de piscar led com threads na placa Freedom (vide [https://github.com/platformio/platform-freescalekinetis/blob/develop/examples/zephyr-blink/src/main.c e https://frdm-kl25z-com-zephyr-rtos.super.site/tutoriais/1-exemplo-pisca-led-rtos](https://frdm-kl25z-com-zephyr-rtos.super.site/tutoriais/threads-zephyr-42))
-- [ ] Faça alterações no código para controlar dois leds: um led deve piscar a cada segundo, e o segundo led deve piscar a cada meio segundo
-- [ ] Desafio: tente fazer com que o primeiro led pisque a cada segundo, e o segundo led pisque a cada 350 ms
-- [ ] Crie um planejamento de testes para verificação do correto funcionamento, detalhando quais são os resultados esperados
-- [ ] Abra uma Pull Request
-- [ ] Seu par irá avaliar a Pull Request: adicionar sugestões em issues ou na discussão do PR (ATENÇÃO: o par deve tentar executar os testes propostos, e mesmo em caso de tudo funcionar, registrar em comentários como a validação foi realizada)
-- [ ] Após as pendências serem resolvidas, seu par irá validar as melhorias e aceitar a PR
+* Plataforma: FRDM-KL25Z (MKL25Z128VLK4, Cortex-M0+), Zephyr 4.2 compilado pelo PlatformIO. Um ambiente do PlatformIO por etapa: `pio run -e echo_bot -t upload` e `pio run -e async_api -t upload` (ver `platformioini.example`).
 
-### Desafio (individual)
-- [ ] Explore recursos de debug e faça um arquivo markdown mostrando como estes recursos podem ser úteis na identificação e correção de problemas
-- [ ] Reflita e responda em seu arquivo markdown: qual a diferença entre os recursos de debug e testes? São abordagens complementares?
+* **Limitação da placa que muda a Etapa 2:** os drivers de UART da KL25Z no Zephyr 4.2 só oferecem a API por interrupção. A API assíncrona (`CONFIG_UART_ASYNC_API`) exige `SERIAL_SUPPORT_ASYNC`, que nenhum deles declara, e o exemplo oficial não compila nesta placa. A Etapa 2 usa uma camada própria, `lib/uart_assincrona`, que oferece a mesma API sobre a UART por interrupção (seção 4).
+
+* LEDs da placa como evidência visual: o verde pisca a cada dado entregue (linha ecoada ou pacote enviado), e o vermelho acende quando um dado se perde (linha truncada ou fila cheia).
+
+---
+
+# 2. Estrutura Esperada do Repositório
+
+```
+README.md
+src/
+  echo_bot.c            # etapa 1
+  async_api.c           # etapa 2
+lib/
+  uart_assincrona/      # etapa 2: API assíncrona emulada sobre a UART por interrupção
+  led_status/           # LEDs de evidência (verde: entregue; vermelho: perdido)
+testes/
+  uart_teste.py         # o PC no papel da outra placa: envia, espera, registra
+  test_infra.py         # CT0
+  test_echo_bot.py      # casos da etapa 1
+  test_async_api.py     # casos da etapa 2
+
+docs/
+  evidence/
+  sequence-diagrams/
+
+```
+
+## 2.1 Método: desenvolvimento orientado a testes
+
+Cada etapa segue o ciclo abaixo, e **cada fase é um commit separado**. Assim, o histórico do git mostra que os testes vieram antes do código.
+
+1. **Comportamento esperado:** descrito no README (seções 3.1 e 4.1).
+2. **Casos de teste:** escritos no README (3.2 e 4.2) e em Python (`testes/test_*.py`) **antes** da implementação.
+3. **Fase vermelha:** os testes rodam contra o esqueleto do firmware e falham. A saída fica em `docs/evidence/<etapa>/tdd_vermelho.txt`.
+4. **Implementação:** só o necessário para os testes passarem (3.3 e 4.3).
+5. **Fase verde:** os mesmos testes passam. A saída fica em `tdd_verde.txt`, e a conversa de cada caso com a placa, em `ctN_output.txt` (3.4 e 4.4).
+6. **Diagrama de sequência D2** do que foi implementado (3.5 e 4.5).
+
+**Como os testes rodam:** o PC faz o papel da outra placa. O módulo `testes/uart_teste.py` abre a porta serial da placa, reseta a placa, envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
+
+```
+python -m unittest discover -s testes -p "test_echo_bot.py" -v
+```
+
+A porta padrão é a COM15. Para outra porta, use a variável de ambiente `PORTA_PLACA`.
+
+---
+
+# 3. Etapa 1 – Echo Bot (UART Polling/Interrupt)
+
+## 3.1 Descrição do Funcionamento
+
+Descrever aqui de forma textual o comportamento esperado baseado no exemplo oficial.
+Link usado como referência:
+[https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html](https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html)
+
+## 3.2 Casos de Teste Planejados (TDD)
+
+### CT1 – Eco básico
+
+* Entrada:
+* Saída esperada:
+* Critério de Aceitação:
+
+### CT2 – Linha vazia
+
+### CT3 – Linha longa
+
+(Adicionar mais casos se necessário.)
+
+## 3.3 Implementação
+
+* Arquivo(s) modificados:
+* Justificativa das alterações:
+
+## 3.4 Evidências de Funcionamento
+
+Salvar evidências em `docs/evidence/echo_bot/`.
+
+Exemplo de referência no README:
+
+```
+[Link para o log CT1](docs/evidence/echo_bot/ct1_output.txt)
+```
+
+Adicionar aqui pequenos trechos ilustrativos:
+
+```
+Hello! I'm your echo bot. Tell me something and press enter:
+Echo: Hello World!
+```
+
+## 3.5 Diagramas de Sequência D2
+
+Vide material de apoio: https://d2lang.com/tour/sequence-diagrams/
+
+Adicionar arquivos (diagrama completo e o código-base para geração do diagrama) em `docs/sequence-diagrams/`.
+
+---
+
+# 4. Etapa 2 – Async API (Transmissão/Recepção Assíncrona)
+
+## 4.1 Descrição do Funcionamento
+
+Descrever o comportamento esperado de forma textual, especialmente com a alternância TX/RX.
+Link usado como referência:
+[https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html](https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html)
+
+## 4.2 Casos de Teste Planejados (TDD)
+
+### CT1 – Transmissão de pacotes a cada 5s
+
+### CT2 – Recepção
+
+### CT3 – Verificação de timing dos 5s
+
+(Adicionar mais casos se necessário.)
+
+## 4.3 Implementação
+
+* Arquivos modificados:
+* Motivos/Justificativas:
+
+## 4.4 Evidências de Funcionamento
+
+Salvar em `docs/evidence/async_api/`.
+
+Exemplo:
+
+```
+Loop 0:
+Sending 3 packets (packet size: 5)
+Packet: 0
+Packet: 1
+Packet: 2
+```
+
+Ou:
+
+```
+RX is now enabled
+UART callback: RX_RDY
+Data (HEX): 48 65 6C 6C 6F
+Data (ASCII): Hello
+```
+
+## 4.5 Diagramas de Sequência D2
+
+Vide material de referência: https://d2lang.com/tour/sequence-diagrams/
+
+Adicionar arquivos (diagrama completo e o código-base para geração do diagrama) em `docs/sequence-diagrams/`.
+
+---
+
+# 5. Conclusões da Dupla
+
+* O que deu certo:
+* O que foi mais desafiador:

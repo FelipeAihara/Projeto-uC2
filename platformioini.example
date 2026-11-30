@@ -1,0 +1,55 @@
+; Modelo do platformio.ini deste projeto. O platformio.ini nao vai para o git
+; (cada PC tem seus caminhos): copie este arquivo para platformio.ini antes de
+; compilar.
+;
+; Para guardar os pacotes do PlatformIO em outra pasta, acrescente na seção
+; [platformio] do seu platformio.ini:
+;   core_dir = D:/DevTools/.platformio
+;
+; Please visit documentation for the other options and examples
+; https://docs.platformio.org/page/projectconf.html
+
+[platformio]
+; Sem -e, grava só a etapa 1. Sem isso, um upload gravaria os dois programas
+; em sequência na mesma placa.
+default_envs = echo_bot
+
+[env]
+platform = freescalekinetis
+board = frdm_kl25z
+framework = zephyr
+; Compilador 9.2.1 em vez do 8.2.1, que é o padrão da plataforma: desde 30/11/2026
+; o Smart App Control bloqueia o collect2.exe do 8.2.1 ("Permission denied"), e
+; nenhum firmware liga. O 9.2.1 compila e liga normalmente.
+platform_packages =
+    platformio/framework-zephyr@~3.40200.0
+    platformio/toolchain-gccarmnoneeabi@~1.90201.0
+monitor_speed = 115200
+
+; Upload pelo LinkServer (MCUXpresso) em vez de copiar o .bin para o drive
+; DAPLINK: grava o ELF via SWD, reseta a placa e falha de verdade se der erro.
+; O comando de upload (LinkServer mais novo em C:/NXP) e o arm-none-eabi-size
+; (bloqueado pelo Smart App Control no toolchain do PlatformIO) vem do
+; mcuxpresso_tools.py. Sem LinkServer, troque por upload_protocol = mbed
+; (copia o firmware.bin para o drive DAPLINK).
+; O zephyr_link_fix.py passa -mcpu/-mthumb ao link: sem isso a libgcc em modo
+; ARM derruba o Cortex-M0+ com HardFault no boot.
+; O device_guard_fix.py troca o g++ pelo gcc: o Device Guard (Smart App
+; Control) do Windows pode bloquear o arm-none-eabi-g++.exe.
+; O zephyr_overlay_fix.py faz o build refazer o devicetree quando só o
+; zephyr/app.overlay muda; sem ele, o firmware sai com os pinos antigos.
+upload_protocol = custom
+extra_scripts =
+    pre:zephyr_overlay_fix.py
+    post:mcuxpresso_tools.py
+    post:zephyr_link_fix.py
+    post:device_guard_fix.py
+
+; Um ambiente por etapa da atividade, cada um compila só o seu arquivo de src/:
+;   pio run -e echo_bot -t upload    etapa 1 (echo bot, UART por interrupção)
+;   pio run -e async_api -t upload   etapa 2 (API assíncrona, emulada)
+[env:echo_bot]
+build_src_filter = +<*> -<async_api.c>
+
+[env:async_api]
+build_src_filter = +<*> -<echo_bot.c>
