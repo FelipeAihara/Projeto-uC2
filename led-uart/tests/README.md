@@ -36,14 +36,18 @@ OBS.: como esse projeto é relativamente simples, eu pulei os testes de integra�
 - **Resultado esperado:** o console deveria imprimir "Eco: Olá mundo!"
 - **Evidência:** 1 log
 
-### TU-04: Protocolo
+### TU-04: Módulo "serial"
 
-- **Descrição**: testar o protocolo fixo de 6 bytes para controlar o LED RGB
+- **Descrição**: testa o módulo "serial". Ele deveria ler o console e devolver mensagens válidas, imprimindo avisos quando houver alguma mensagem inválida.
 - **Pré-condição:** placa com o código do diretório do teste, resetada e com a serial ligada
 - **Etapas:**
   1. Rodar o comando ```pyserial-miniterm -e --encoding hexlify /dev/ttyACM0 115200 | tee log_gerado.txt```
   2. Reiniciar a placa
-  3. Escrever no terminal (uma de cada vez) as linhas contidas em [entrada_console.txt](TU-03/entrada_console.txt)
+  3. Escrever no terminal (uma de cada vez) as linhas contidas em [entrada_console.txt](TU-03/entrada_console.txt). Testa:
+    - todos os comandos (diferentes LEDs, intensidades e ações)
+    - ID inválido
+    - CHECK incorreto
+    - mensagem menor que a esperada (poderia ter sido interrompida)
 - **Resultado esperado:** o log gerado deverá bater com o [log_correto.txt](TU-03/log_correto.txt)
 - **Evidência:** 1 log
 
