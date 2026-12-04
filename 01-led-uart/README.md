@@ -80,7 +80,7 @@ Obs.: não esquece do `zephyr/prj.conf`. Sem a linha `CONFIG_UART_INTERRUPT_DRIV
     CONFIG_GPIO=y
     CONFIG_PRINTK=y
 
-### Teste
+## Teste
 
 - **Descrição:** testa se o controle de LED pela UART está funcionando corretamente.
 - **Pré-condição:** placa com o código da aplicação
