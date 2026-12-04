@@ -1,1 +1,0 @@
-# Comunicação UART e Sincronismo
