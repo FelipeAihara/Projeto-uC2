@@ -79,3 +79,22 @@ Obs.: não esquece do `zephyr/prj.conf`. Sem a linha `CONFIG_UART_INTERRUPT_DRIV
     CONFIG_UART_USE_RUNTIME_CONFIGURE=y
     CONFIG_GPIO=y
     CONFIG_PRINTK=y
+
+### Teste
+
+- **Descrição:** testa se o controle de LED pela UART está funcionando corretamente.
+- **Pré-condição:** placa com o código da aplicação
+- **Etapas:**
+    1. Resetar a placa
+    2. Rodar o script Python
+- **Resultado esperado:** as seguintes ações deveriam ocorrer, em ordem (conferir pelo vídeo e log)
+    1. Apenas vermelho ligado
+    2. Apenas verde ligado
+    3. Todos desligados
+    4. Azul desligado
+    5. Amarelo pisca 
+    6. Ciano pisca (por um tempo, já que pacotes "ruins" começam a ser enviados e, portanto, o ciano continua piscando)
+    7. Branco ligado (para provar que o controle continua funcionando)
+    8. Todos desligados
+- **Resultado:** aprovado. O vídeo e o log bateram com os resultados esperados (evidências estão na pasta evidencias/).
+
