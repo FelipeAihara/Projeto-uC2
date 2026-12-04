@@ -1,0 +1,24 @@
+LIGAR vermelho               -> 01 FF 00 00 01 FF
+   placa: [OK] LIGAR  RGB=(255,0,0)
+LIGAR verde                  -> 01 00 28 00 01 28
+   placa: [OK] LIGAR  RGB=(0,40,0)
+TOGGLE azul                  -> 01 00 00 FF 03 FD
+   placa: [OK] TOGGLE -> apagado
+TOGGLE azul de novo          -> 01 00 00 FF 03 FD
+   placa: [OK] TOGGLE -> aceso
+PISCA 1s amarelo             -> 01 FF FF 00 04 05
+   placa: [OK] PISCA 1s RGB=(255,255,0)
+PISCA 2s ciano               -> 01 00 FF FF 05 04
+   placa: [OK] PISCA 2s RGB=(0,255,255)
+ID errado                    -> 07 FF 00 00 01 F9
+   placa: [ERRO] ID invalido: 0x07 (esperado 0x01)
+CHECK errado                 -> 01 FF 00 00 01 00
+   placa: [ERRO] CHECK invalido: recebido 0x00, calculado 0xFF
+ACAO desconhecida            -> 01 FF 00 00 09 F7
+   placa: [ERRO] ACAO desconhecida: 0x09
+Truncado (3 bytes)           -> 01 FF 00
+   placa: [ERRO] Pacote truncado (3 de 6 bytes) - descartado
+LIGAR branco (apos erros)    -> 01 FF FF FF 01 FF
+   placa: [OK] LIGAR  RGB=(255,255,255)
+DESLIGAR                     -> 01 00 00 00 02 03
+   placa: [OK] DESLIGAR
