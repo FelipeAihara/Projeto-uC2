@@ -1,0 +1,35 @@
+/*
+ * Habilita a UART1 da KL25Z, que e a UART do barramento entre as placas.
+ * (O Zephyr so declara a UART0, que vai para o PC pelo OpenSDA.)
+ *
+ * So o RX (PTE1) e configurado aqui, com pull-up interno.
+ * O TX (PTE0) comeca desligado e o main.c liga/desliga ele
+ * nos estados TRANSMITINDO/OUVINDO.
+ */
+
+&pinctrl {
+	uart1_default: uart1_default {
+		group0 {
+			pinmux = <UART1_RX_PTE1>;
+			bias-pull-up;
+			drive-strength = "low";
+			slew-rate = "slow";
+		};
+	};
+};
+
+/ {
+	soc {
+		uart1: uart@4006b000 {
+			compatible = "nxp,kinetis-uart";
+			reg = <0x4006b000 0x1000>;
+			interrupts = <13 0>;
+			interrupt-names = "status";
+			clocks = <&sim KINETIS_SIM_CLOCK(KINETIS_SIM_BUS_CLK, 0x1034, 11)>;
+			current-speed = <115200>;
+			pinctrl-0 = <&uart1_default>;
+			pinctrl-names = "default";
+			status = "okay";
+		};
+	};
+};
