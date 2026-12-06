@@ -61,6 +61,17 @@ python -m unittest discover -s testes -p "test_echo_bot.py" -v
 
 A porta padrão é a COM15. Para outra porta, use a variável de ambiente `PORTA_PLACA`.
 
+## 2.2 CT0 – Infraestrutura de teste
+
+Antes dos casos de cada etapa, o CT0 (`testes/test_infra.py`) confere que o PC consegue **resetar a placa e ler o boot**. Todos os outros casos dependem disso para começar de um estado conhecido.
+
+| Tentativa | Como o PC reseta a placa | Resultado | Evidência |
+|---|---|---|---|
+| 1 | "Break" na serial, que muitos DAPLink tratam como reset | **Falhou.** Nenhum banner em 3 s. O teste levou 33 s em vez de ~4 s, e logo depois a placa sumiu do USB. | [ct0_tentativa_break.txt](docs/evidence/ct0_tentativa_break.txt) |
+| 2 | Pino de reset da placa, acionado pelo próprio probe: `LinkServer probe '#1' wiretimedreset 50` | Pendente: a placa não reapareceu no USB depois da tentativa 1 | — |
+
+O reset pelo pino não depende do firmware, mas exige o LinkServer instalado no PC que roda os testes.
+
 ---
 
 # 3. Etapa 1 – Echo Bot (UART Polling/Interrupt)
