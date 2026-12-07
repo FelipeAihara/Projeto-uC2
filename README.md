@@ -221,8 +221,15 @@ python -m unittest discover -s testes -p "test_echo_bot.py" -v
 
 ## 3.3 Implementação
 
-* Arquivo(s) modificados:
+* Arquivos:
+  * `src/echo_bot.c`: o exemplo oficial, com as diferenças da seção 3.1.
+  * `lib/led_status/`: os LEDs de evidência. O verde é apagado por um trabalho atrasado (`k_work_delayable`) 100 ms depois do último eco; o vermelho fica aceso até o reset.
+  * `CMakeLists.txt`: a biblioteca entra nos firmwares do echo bot e do async API.
 * Justificativa das alterações:
+  * **UART1 em vez do console:** é o fio até a placa A (seção 2.3). O console da B fica só com o boot, o que o CT8 confere.
+  * **Avisos de perda (CT3 e CT6):** a fila passa a levar, junto com o texto, quantos caracteres passaram dos 31. Quando a fila está cheia, a interrupção conta a linha perdida num contador atômico, e a thread principal avisa o total depois do eco seguinte. Com a fila cheia, sempre há um eco seguinte, porque ainda há linhas esperando.
+  * **Enter com a linha vazia é ignorado (CT4):** no exemplo, o `\n` de um `\r\n` entra como primeiro caractere da linha seguinte.
+  * As respostas continuam saindo por `uart_poll_out`, como no exemplo: a thread principal espera cada caractere sair, enquanto a interrupção segue recebendo. Um eco como `Echo: linha 00\r\n` (16 caracteres) leva cerca de 1,4 ms no fio, e a linha que o provoca (`linha 00\r`, 9 caracteres) chega em 0,8 ms. A fila de 10 linhas absorve uma rajada curta (CT5, 15 linhas), mas não uma longa (CT6, 40 linhas).
 
 ## 3.4 Evidências de Funcionamento
 

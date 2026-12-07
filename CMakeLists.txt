@@ -20,6 +20,13 @@ target_sources_ifdef(CONFIG_FIRMWARE_ASYNC_API app PRIVATE src/async_api.c)
 target_sources_ifdef(CONFIG_FIRMWARE_PONTE     app PRIVATE src/ponte.c)
 
 # O west só compila o que estiver listado aqui: diferente do PlatformIO, ele
-# não pega a pasta lib/ sozinho. Quando lib/led_status e lib/uart_assincrona
-# existirem, acrescente os .c delas com target_sources e as pastas com
-# target_include_directories(app PRIVATE ...).
+# não pega a pasta lib/ sozinho. Cada biblioteca entra com o .c dela e a pasta
+# dos headers.
+
+# LEDs de evidência (verde: dado entregue; vermelho: dado perdido)
+if(CONFIG_FIRMWARE_ECHO_BOT OR CONFIG_FIRMWARE_ASYNC_API)
+  target_sources(app PRIVATE lib/led_status/led_status.c)
+  target_include_directories(app PRIVATE lib/led_status)
+endif()
+
+# Quando lib/uart_assincrona existir (etapa 2), acrescente-a do mesmo jeito.
