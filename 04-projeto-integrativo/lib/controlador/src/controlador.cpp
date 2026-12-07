@@ -12,8 +12,10 @@ static LED leds[] = {
 };
 
 /* ---------------- Fade ----------------
- * Sobe o brilho de 0 ate a cor pedida (cur_rgb), um passo a cada
- * FADE_DURATION ms. Os canais com 0 na cor ficam apagados.          */
+ * Ciclo continuo: sobe o brilho de 0 ate a cor pedida (cur_rgb), um passo
+ * a cada FADE_DURATION ms; ao chegar no maximo, apaga e comeca de novo.
+ * So para quando chega outro comando (fade_stop). Os canais com 0 na cor
+ * ficam apagados.                                                       */
 void fade_handler(struct k_work *work)
 {
 	ARG_UNUSED(work);
@@ -22,12 +24,8 @@ void fade_handler(struct k_work *work)
 		leds[i].write(cur_rgb[i] * brilho / 255);
 	}
 
-	if (brilho < 255) {
-		brilho++;
-		k_work_schedule(&fade_work, K_MSEC(FADE_DURATION));
-	} else {
-		brilho = 0;
-	}
+	brilho = (brilho < 255) ? brilho + 1 : 0;   /* 255 -> volta para apagado */
+	k_work_schedule(&fade_work, K_MSEC(FADE_DURATION));
 }
 
 static void set_color(uint8_t r, uint8_t g, uint8_t b)

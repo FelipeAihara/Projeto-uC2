@@ -26,4 +26,4 @@
     7. LED azul da placa 1 começa o ciclo de "desaparecer (fade)". Depois desliga.
     8. LED azul da placa 2 começa o ciclo de "desaparecer (fade)". Depois desliga.
     9. LED azul da placa 3 começa o ciclo de "desaparecer (fade)". Depois desliga.
-- **Resultado:** 
+- **Resultado:** aprovado. O teste ocorreu como esperado. Evidência em [vídeo do projeto final](./captura.mp4).
