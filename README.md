@@ -156,7 +156,11 @@ $env:MONTAGEM = "loopback"   # ou "cruzada"
 python -m unittest discover -s testes -p "test_enlace.py" -v
 ```
 
-**Resultados:** a preencher, com as fases vermelha e verde de cada montagem.
+**Resultados:**
+
+| Montagem | Fase | Firmware | Resultado | Evidência |
+|---|---|---|---|---|
+| `loopback` | Vermelha (07/12) | Esqueleto da ponte na placa A | **CT-E1 falhou, como esperado.** A placa A reiniciou e avisou `ponte: pronta`, mas nenhum dos 28 bytes voltou em 0,5 s: o esqueleto não repassa nada. | [tdd_vermelho_loopback.txt](docs/evidence/enlace/tdd_vermelho_loopback.txt) |
 
 ---
 
