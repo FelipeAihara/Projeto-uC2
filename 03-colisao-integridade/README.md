@@ -47,7 +47,7 @@
 
 ## 3. Verificação de integridade (03-integridade/)
 
-- **Diagrama de transição de estados:** [diagrama de sequência da colisão sem timeout aleatório](diagramas/colisao-1.svg)
+- **Diagrama de transição de estados:** [diagrama de sequência da verificação de integridade](diagramas/integridade.svg)
 - **Descrição:** testa todas as features anteriores (teste de regressão) e faz a verificação de integridade (por meio de um XOR simples). Para isso, antes de enviar o primeiro pacote, trocarei um bit da mensagem. O resto dos pacotes serão normais.
 - **Pré-condição:** placa com o código contido na pasta 03-integridade
 - **Etapas:**
