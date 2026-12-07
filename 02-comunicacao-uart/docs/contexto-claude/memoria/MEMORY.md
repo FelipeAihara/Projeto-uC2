@@ -1,0 +1,3 @@
+- [Commit e push a cada alteração](commit-push-cada-alteracao.md) — sempre commitar e pushar mudanças versionadas, sem esperar pedido
+- [Aula 7: próximo passo](aula7-proximo-passo.md) — mestre não recebe o PARADO da escrava; ler !harness/aula7 antes de continuar
+- [Aula 10: led-uart em TDD](aula10-led-uart.md) — atividade em andamento; testes antes do código, cada fase um commit; ler !harness/aula10

@@ -1,0 +1,28 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+test_ct_e2_de_A_para_B (test_enlace.TestCruzada.test_ct_e2_de_A_para_B)
+CT-E2: uma linha mandada pela porta da A chega à porta da B, e nada volta à A. ... skipped 'precisa da montagem cruzada (MONTAGEM = loopback)'
+test_ct_e3_de_B_para_A (test_enlace.TestCruzada.test_ct_e3_de_B_para_A)
+CT-E3: uma linha mandada pela porta da B chega à porta da A, e nada volta à B. ... skipped 'precisa da montagem cruzada (MONTAGEM = loopback)'
+test_ct_e4_rajada_de_A_para_B (test_enlace.TestCruzada.test_ct_e4_rajada_de_A_para_B)
+CT-E4: uma rajada de 2048 bytes, com todos os valores de byte, vai inteira da A à B. ... skipped 'precisa da montagem cruzada (MONTAGEM = loopback)'
+test_ct_e5_rajadas_nos_dois_sentidos (test_enlace.TestCruzada.test_ct_e5_rajadas_nos_dois_sentidos)
+CT-E5: uma rajada de 2048 bytes em cada sentido, ao mesmo tempo; as duas chegam inteiras. ... skipped 'precisa da montagem cruzada (MONTAGEM = loopback)'
+test_ct_e1_loopback_na_placa_A (test_enlace.TestLoopback.test_ct_e1_loopback_na_placa_A)
+CT-E1: o que o PC manda pela porta da A sai pelo fio e volta pela mesma porta. ... FAIL
+
+======================================================================
+FAIL: test_ct_e1_loopback_na_placa_A (test_enlace.TestLoopback.test_ct_e1_loopback_na_placa_A)
+CT-E1: o que o PC manda pela porta da A sai pelo fio e volta pela mesma porta.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_enlace.py", line 137, in test_ct_e1_loopback_na_placa_A
+    self.verificar("ct_e1_loopback.txt", "CT-E1 – Loopback na placa A",
+  File "testes\test_enlace.py", line 124, in verificar
+    self.fail("; ".join(problemas))
+AssertionError: placa A: esperava 28 bytes e recebeu 0, diferentes a partir do byte 0; os bytes não chegaram em 0,5 s
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.288s
+
+FAILED (failures=1, skipped=4)

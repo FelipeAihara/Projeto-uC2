@@ -1,0 +1,18 @@
+# Saídas do build, do west ou dos presets do MCUXpresso:
+# build/ (etapa 1) e build_async_api/ (etapa 2)
+build/
+build_*/
+
+# Gerado pela extensão MCUXpresso com os caminhos deste computador.
+# Ela o recria sozinha no primeiro build.
+mcux_include.json
+
+# Python
+__pycache__/
+
+# Contexto local do Claude Code (ver docs/contexto-claude/LEIA-ME.md)
+\!harness/
+
+# As branches das outras aulas ainda usam o PlatformIO
+.pio/
+platformio.ini

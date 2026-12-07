@@ -1,0 +1,122 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+test_ct1_eco_basico (test_echo_bot.TestEchoBot.test_ct1_eco_basico)
+CT1: 'Hello World!' + Enter volta como 'Echo: Hello World!' em até 100 ms. ... FAIL
+test_ct2_linha_vazia (test_echo_bot.TestEchoBot.test_ct2_linha_vazia)
+CT2: Enter sozinho (\r, \n ou \r\n) não gera resposta. ... FAIL
+test_ct3_linha_longa (test_echo_bot.TestEchoBot.test_ct3_linha_longa)
+CT3: 50 caracteres ecoam os 31 primeiros e avisam os 19 descartados. ... FAIL
+test_ct4_terminadores (test_echo_bot.TestEchoBot.test_ct4_terminadores)
+CT4: \r, \n e \r\n terminam a linha e geram um eco só cada. ... FAIL
+test_ct5_rajada (test_echo_bot.TestEchoBot.test_ct5_rajada)
+CT5: 15 linhas enviadas de uma vez voltam todas, na ordem, sem aviso. ... FAIL
+test_ct6_sobrecarga (test_echo_bot.TestEchoBot.test_ct6_sobrecarga)
+CT6: 40 linhas de uma vez. Ecos em ordem, sem corrupção, perdas avisadas. ... FAIL
+test_ct7_saudacao (test_echo_bot.TestEchoBot.test_ct7_saudacao)
+CT7: depois do reset da B, as duas linhas de saudação em até 2 s. ... FAIL
+test_ct8_eco_pelo_fio (test_echo_bot.TestEchoBot.test_ct8_eco_pelo_fio)
+CT8: o eco sai pelo fio (UART1); o console da B não mostra 'Echo:' nem a saudação. ... FAIL
+test_ct9_leds (test_echo_bot.TestEchoBot.test_ct9_leds)
+CT9: o verde acende a cada eco; o vermelho só acende com a linha truncada (pinos lidos). ... FAIL
+
+======================================================================
+FAIL: test_ct1_eco_basico (test_echo_bot.TestEchoBot.test_ct1_eco_basico)
+CT1: 'Hello World!' + Enter volta como 'Echo: Hello World!' em até 100 ms.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 86, in test_ct1_eco_basico
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct2_linha_vazia (test_echo_bot.TestEchoBot.test_ct2_linha_vazia)
+CT2: Enter sozinho (\r, \n ou \r\n) não gera resposta.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 100, in test_ct2_linha_vazia
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct3_linha_longa (test_echo_bot.TestEchoBot.test_ct3_linha_longa)
+CT3: 50 caracteres ecoam os 31 primeiros e avisam os 19 descartados.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 112, in test_ct3_linha_longa
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct4_terminadores (test_echo_bot.TestEchoBot.test_ct4_terminadores)
+CT4: \r, \n e \r\n terminam a linha e geram um eco só cada.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 127, in test_ct4_terminadores
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct5_rajada (test_echo_bot.TestEchoBot.test_ct5_rajada)
+CT5: 15 linhas enviadas de uma vez voltam todas, na ordem, sem aviso.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 140, in test_ct5_rajada
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct6_sobrecarga (test_echo_bot.TestEchoBot.test_ct6_sobrecarga)
+CT6: 40 linhas de uma vez. Ecos em ordem, sem corrupção, perdas avisadas.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 153, in test_ct6_sobrecarga
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct7_saudacao (test_echo_bot.TestEchoBot.test_ct7_saudacao)
+CT7: depois do reset da B, as duas linhas de saudação em até 2 s.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 181, in test_ct7_saudacao
+    self.assertIsNotNone(saudacao, "sem saudação em 2 s depois do início do reset")
+AssertionError: unexpectedly None : sem saudação em 2 s depois do início do reset
+
+======================================================================
+FAIL: test_ct8_eco_pelo_fio (test_echo_bot.TestEchoBot.test_ct8_eco_pelo_fio)
+CT8: o eco sai pelo fio (UART1); o console da B não mostra 'Echo:' nem a saudação.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 187, in test_ct8_eco_pelo_fio
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+======================================================================
+FAIL: test_ct9_leds (test_echo_bot.TestEchoBot.test_ct9_leds)
+CT9: o verde acende a cada eco; o vermelho só acende com a linha truncada (pinos lidos).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_echo_bot.py", line 204, in test_ct9_leds
+    self.exigir_saudacao()
+  File "testes\test_echo_bot.py", line 75, in exigir_saudacao
+    self.assertIsNotNone(self.saudacao,
+AssertionError: unexpectedly None : a saudação do echo bot não chegou pela ponte em 3 s
+
+----------------------------------------------------------------------
+Ran 9 tests in 41.303s
+
+FAILED (failures=9)

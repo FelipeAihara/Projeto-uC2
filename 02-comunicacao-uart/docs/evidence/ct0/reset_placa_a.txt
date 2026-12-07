@@ -1,0 +1,7 @@
+# CT0 – Reset da placa A, ouvindo as placas A e B
+# 2026-12-07 16:05:43, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000026284E450005900666A4001CCCA1000097969900, COM9), 115200 bps
+# Resultado: banner da placa A em 0,00 s; nenhum banner da placa B (janela de 3,00 s depois do fim do reset)
+
+[   0.421 s] PC -> placa A: "<reset de hardware pelo pyocd>"
+[   1.484 s] PC: "<pyocd terminou o reset>"
+[   1.484 s] placa A -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\necho_bot: esqueleto, ainda sem eco\r\n"

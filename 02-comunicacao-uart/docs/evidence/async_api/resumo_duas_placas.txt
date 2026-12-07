@@ -1,0 +1,11 @@
+# Etapa 2 – CT7 (async API nas duas placas)
+
+CT7: A -> B, ciclo 1, 1 pacote(s), RX ligado: 1 chegaram
+CT7: A -> B, ciclo 2, 2 pacote(s), RX desligado: 0 chegaram
+CT7: A -> B, ciclo 3, 3 pacote(s), RX ligado: 3 chegaram
+CT7: A -> B, ciclo 4, 4 pacote(s), RX desligado: 0 chegaram
+CT7: B -> A, ciclo 0, 3 pacote(s), RX ligado: 3 chegaram
+CT7: B -> A, ciclo 1, 1 pacote(s), RX desligado: 0 chegaram
+CT7: B -> A, ciclo 2, 2 pacote(s), RX ligado: 2 chegaram
+CT7: B -> A, ciclo 3, 1 pacote(s), RX desligado: 0 chegaram
+CT7: B -> A, ciclo 4, 2 pacote(s), RX ligado: 2 chegaram

@@ -1,0 +1,112 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+test_ct1_pacotes_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct1_pacotes_a_cada_ciclo)
+CT1: em cada ciclo, os K pacotes anunciados chegam pela porta da A, na ordem, sem sobra. ... ok
+test_ct2_recepcao_so_com_rx_ligado (test_async_api.TestAsyncComPonte.test_ct2_recepcao_so_com_rx_ligado)
+CT2: 'Hello' com o RX ligado gera RX_RDY 48 65 6c 6c 6f; com ele desligado, nada. ... FAIL
+test_ct3_periodo_de_5_s (test_async_api.TestAsyncComPonte.test_ct3_periodo_de_5_s)
+CT3: o intervalo entre os ciclos fica entre 4,95 e 5,05 s. ... FAIL
+test_ct4_alternancia_do_rx (test_async_api.TestAsyncComPonte.test_ct4_alternancia_do_rx)
+CT4: o RX alterna a cada ciclo, começando ligado. ... FAIL
+test_ct5_troca_de_buffer (test_async_api.TestAsyncComPonte.test_ct5_troca_de_buffer)
+CT5: 40 bytes com o RX ligado geram dois RX_RDY, de 32 e de 8 bytes. ... FAIL
+test_ct6_timeout_separa_eventos (test_async_api.TestAsyncComPonte.test_ct6_timeout_separa_eventos)
+CT6: 'A', 50 ms de pausa e 'B' geram dois RX_RDY separados. ... FAIL
+test_ct8_led_verde_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct8_led_verde_a_cada_ciclo)
+CT8: o verde acende perto de cada 'Sending' e está apagado no meio do ciclo. ... FAIL
+setUpClass (test_async_api.TestAsyncNasDuasPlacas) ... skipped 'precisa do async API na placa A (PLACA_A = ponte)'
+
+======================================================================
+FAIL: test_ct2_recepcao_so_com_rx_ligado (test_async_api.TestAsyncComPonte.test_ct2_recepcao_so_com_rx_ligado)
+CT2: 'Hello' com o RX ligado gera RX_RDY 48 65 6c 6c 6f; com ele desligado, nada.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 235, in test_ct2_recepcao_so_com_rx_ligado
+    self.assertEqual(ligado, [b"Hello"], f"com o RX ligado: {ligado}")
+AssertionError: Lists differ: [] != [b'Hello']
+
+Second list contains 1 additional elements.
+First extra element 0:
+b'Hello'
+
+- []
++ [b'Hello'] : com o RX ligado: []
+
+======================================================================
+FAIL: test_ct3_periodo_de_5_s (test_async_api.TestAsyncComPonte.test_ct3_periodo_de_5_s)
+CT3: o intervalo entre os ciclos fica entre 4,95 e 5,05 s.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 245, in test_ct3_periodo_de_5_s
+    self.assertTrue(4.95 <= intervalo <= 5.05, f"intervalo de {intervalo:.3f} s")
+AssertionError: False is not true : intervalo de 1.467 s
+
+======================================================================
+FAIL: test_ct4_alternancia_do_rx (test_async_api.TestAsyncComPonte.test_ct4_alternancia_do_rx)
+CT4: o RX alterna a cada ciclo, começando ligado.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 253, in test_ct4_alternancia_do_rx
+    self.assertEqual(estados, esperado)
+AssertionError: Lists differ: [True, True, False, True, False] != [True, False, True, False, True]
+
+First differing element 1:
+True
+False
+
+- [True, True, False, True, False]
+?        ------
+
++ [True, False, True, False, True]
+?                          ++++++
+
+
+======================================================================
+FAIL: test_ct5_troca_de_buffer (test_async_api.TestAsyncComPonte.test_ct5_troca_de_buffer)
+CT5: 40 bytes com o RX ligado geram dois RX_RDY, de 32 e de 8 bytes.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 260, in test_ct5_troca_de_buffer
+    self.assertEqual([len(e) for e in eventos], [32, 8], f"RX_RDY: {eventos}")
+AssertionError: Lists differ: [5, 27, 13] != [32, 8]
+
+First differing element 0:
+5
+32
+
+First list contains 1 additional elements.
+First extra element 2:
+13
+
+- [5, 27, 13]
++ [32, 8] : RX_RDY: [b'Hello', b'0123456789abcdefghijklmnopq', b'rstuvwxyzABCD']
+
+======================================================================
+FAIL: test_ct6_timeout_separa_eventos (test_async_api.TestAsyncComPonte.test_ct6_timeout_separa_eventos)
+CT6: 'A', 50 ms de pausa e 'B' geram dois RX_RDY separados.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 268, in test_ct6_timeout_separa_eventos
+    self.assertEqual(eventos, [b"A", b"B"], f"RX_RDY: {eventos}")
+AssertionError: Lists differ: [] != [b'A', b'B']
+
+Second list contains 2 additional elements.
+First extra element 0:
+b'A'
+
+- []
++ [b'A', b'B'] : RX_RDY: []
+
+======================================================================
+FAIL: test_ct8_led_verde_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct8_led_verde_a_cada_ciclo)
+CT8: o verde acende perto de cada 'Sending' e está apagado no meio do ciclo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 282, in test_ct8_led_verde_a_cada_ciclo
+    self.assertTrue(any(perto), f"ciclo {ciclo}: o verde não acendeu perto do envio")
+AssertionError: False is not true : ciclo 1: o verde não acendeu perto do envio
+
+----------------------------------------------------------------------
+Ran 7 tests in 19.426s
+
+FAILED (failures=6, skipped=1)

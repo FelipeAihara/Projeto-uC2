@@ -1,0 +1,2 @@
+# Patches precisam chegar com os fins de linha originais, senão o git apply recusa
+*.patch -text

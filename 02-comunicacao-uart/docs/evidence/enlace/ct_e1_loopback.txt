@@ -1,0 +1,14 @@
+# CT-E1 – Loopback na placa A
+# 2026-12-07 16:54:56, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), 115200 bps
+# Resultado: placa A recebeu 28 bytes de 28 esperados (iguais); tudo chegou em 4 ms
+
+[   0.201 s] PC -> placa A: "<reset de hardware pelo pyocd>"
+[   1.287 s] PC: "<pyocd terminou o reset>"
+[   1.287 s] placa A -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\nponte: pronta\r\n"
+[   1.603 s] PC -> placa A: "CT-E1: loopback na placa A\r\n"
+[   1.605 s] placa A -> PC: "C"
+[   1.605 s] placa A -> PC: "T-E1: l"
+[   1.606 s] placa A -> PC: "o"
+[   1.606 s] placa A -> PC: "opback na plac"
+[   1.607 s] placa A -> PC: "a"
+[   1.607 s] placa A -> PC: " A\r\n"

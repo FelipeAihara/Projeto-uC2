@@ -1,0 +1,23 @@
+test_ct1_eco_basico (test_echo_bot.TestEchoBot.test_ct1_eco_basico)
+CT1: 'Hello World!' + Enter volta como 'Echo: Hello World!' em até 100 ms. ... ok
+test_ct2_linha_vazia (test_echo_bot.TestEchoBot.test_ct2_linha_vazia)
+CT2: Enter sozinho (\r, \n ou \r\n) não gera resposta. ... ok
+test_ct3_linha_longa (test_echo_bot.TestEchoBot.test_ct3_linha_longa)
+CT3: 50 caracteres ecoam os 31 primeiros e avisam os 19 descartados. ... ok
+test_ct4_terminadores (test_echo_bot.TestEchoBot.test_ct4_terminadores)
+CT4: \r, \n e \r\n terminam a linha e geram um eco só cada. ... ok
+test_ct5_rajada (test_echo_bot.TestEchoBot.test_ct5_rajada)
+CT5: 15 linhas enviadas de uma vez voltam todas, na ordem, sem aviso. ... ok
+test_ct6_sobrecarga (test_echo_bot.TestEchoBot.test_ct6_sobrecarga)
+CT6: 40 linhas de uma vez. Ecos em ordem, sem corrupção, perdas avisadas. ... ok
+test_ct7_saudacao (test_echo_bot.TestEchoBot.test_ct7_saudacao)
+CT7: depois do reset da B, as duas linhas de saudação em até 2 s. ... ok
+test_ct8_eco_pelo_fio (test_echo_bot.TestEchoBot.test_ct8_eco_pelo_fio)
+CT8: o eco sai pelo fio (UART1); o console da B não mostra 'Echo:' nem a saudação. ... ok
+test_ct9_leds (test_echo_bot.TestEchoBot.test_ct9_leds)
+CT9: o verde acende a cada eco; o vermelho só acende com a linha truncada (pinos lidos). ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 21.033s
+
+OK

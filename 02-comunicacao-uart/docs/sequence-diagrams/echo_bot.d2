@@ -1,0 +1,61 @@
+# Passo 3 (seção 3 do README): echo bot na placa B, conversando pela ponte da placa A.
+# Gerar a imagem:  d2 docs/sequence-diagrams/echo_bot.d2 docs/sequence-diagrams/echo_bot.svg
+
+title: |md
+  # Etapa 1: echo bot (CT1, CT3, CT6 e CT9)
+  O echo bot roda na placa B e conversa pelo fio (UART1); a placa A roda a ponte.
+  Tempos medidos na fase verde (07/12).
+| {near: top-center}
+
+echo: {
+  shape: sequence-diagram
+
+  pc: "PC\n(testes/test_echo_bot.py)"
+  a: "Placa A\nponte (UART0 <-> UART1)"
+  isr: "Placa B\ninterrupção de RX (serial_cb)"
+  fila: "Placa B\nfila (k_msgq, 10 linhas)"
+  main: "Placa B\nthread principal (main)"
+  leds: "Placa B\nLEDs (lib/led_status)"
+
+  saudacao: "Antes de cada caso: reset da B e saudação" {
+    shape: edge-group
+    pc -> main: "reset de hardware (pyocd, pela sonda da B)"
+    main -> a: "\"Hello! I'm your echo bot.\" e \"Tell me something...\" (uart_poll_out, UART1)"
+    a -> pc: "a saudação pela COM da A (CT7: 1,12 s do início do reset)"
+  }
+
+  ct1: "CT1: eco básico" {
+    shape: edge-group
+    pc -> a: "\"Hello World!\\r\" pela COM da A"
+    a -> isr: "pelo fio, um byte por interrupção"
+    isr -> fila: "no \\r: k_msgq_put(linha)"
+    fila -> main: "k_msgq_get"
+    main -> a: "\"Echo: Hello World!\\r\\n\" (uart_poll_out)"
+    main -> leds: "led_status_entregue(): verde aceso por 100 ms"
+    a -> pc: "o eco pela COM da A, 3,7 ms depois do envio"
+  }
+
+  ct3: "CT3: linha de 50 caracteres" {
+    shape: edge-group
+    pc -> a: "50 caracteres e \\r"
+    a -> isr: "pelo fio"
+    isr -> isr: "guarda 31 e conta 19 descartados"
+    isr -> leds: "led_status_perda(): vermelho aceso até o reset"
+    isr -> fila: "k_msgq_put(linha, descartados = 19)"
+    fila -> main: "k_msgq_get"
+    main -> a: "\"Echo: <31 caracteres>\" e \"Aviso: linha truncada, 19 caracteres descartados\""
+    a -> pc: "o eco e o aviso pela COM da A"
+  }
+
+  ct6: "CT6: 40 linhas de uma vez" {
+    shape: edge-group
+    pc -> a: "40 linhas de 9 caracteres, de uma vez"
+    a -> isr: "uma linha a cada 0,8 ms pelo fio"
+    isr -> fila: "k_msgq_put; com a fila cheia, falha"
+    isr -> isr: "conta a linha perdida (contador atômico)"
+    isr -> leds: "vermelho aceso"
+    fila -> main: "cada eco leva 1,4 ms para sair"
+    main -> a: "os ecos, e depois de um eco: \"Aviso: N linhas perdidas\""
+    a -> pc: "27 ecos e 13 perdidas avisadas: 40"
+  }
+}

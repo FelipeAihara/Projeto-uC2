@@ -1,0 +1,19 @@
+# CT4 – Terminadores de linha
+# 2026-12-07 18:00:50, placa A (série 0200000027944E450026301565600027D841000097969900, COM11), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: PASSOU (três ecos, nenhum vazio)
+
+[   0.221 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.258 s] PC: "<pyocd terminou o reset>"
+[   1.258 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   1.258 s] PC -> placa A: "abc\r"
+[   1.259 s] PC -> placa A: "def\n"
+[   1.259 s] PC -> placa A: "ghi\r\n"
+[   1.260 s] placa A -> PC: "Echo: "
+[   1.260 s] placa A -> PC: "a"
+[   1.261 s] placa A -> PC: "b"
+[   1.261 s] placa A -> PC: "c\r\nEc"
+[   1.262 s] placa A -> PC: "h"
+[   1.262 s] placa A -> PC: "o: def\r\nEcho:"
+[   1.263 s] placa A -> PC: " "
+[   1.263 s] placa A -> PC: "ghi\r\n"
+[   1.762 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"

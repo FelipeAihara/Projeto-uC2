@@ -1,0 +1,13 @@
+# CT9 – Estado dos pinos dos LEDs da placa B (GPIOB_PDOR, lido pelo pyocd)
+# 827 amostras; a linha de 50 caracteres saiu em 2.569 s
+
+[   1.424 s] verde=apagado vermelho=apagado
+[   1.627 s] verde=aceso vermelho=apagado
+[   1.727 s] verde=apagado vermelho=apagado
+[   1.947 s] verde=aceso vermelho=apagado
+[   2.047 s] verde=apagado vermelho=apagado
+[   2.267 s] verde=aceso vermelho=apagado
+[   2.367 s] verde=apagado vermelho=apagado
+[   2.575 s] verde=apagado vermelho=aceso
+[   2.579 s] verde=aceso vermelho=aceso
+[   2.679 s] verde=apagado vermelho=aceso
