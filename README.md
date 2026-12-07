@@ -353,5 +353,23 @@ Diagrama do que foi implementado ([código D2](docs/sequence-diagrams/async_api.
 
 # 5. Conclusões da Dupla
 
-* O que deu certo:
-* O que foi mais desafiador:
+* **O que deu certo:**
+  * **A bancada de duas placas com a ponte.** Com a ponte na placa A, o PC consegue injetar bytes e observar os dois lados do fio. Assim todos os casos viraram testes automáticos, com a conversa gravada como evidência: 5 do enlace, 9 do echo bot e 8 do async API.
+  * **Testes antes do código.** As fases vermelhas mostraram que os testes pegam a falta de cada função. Os testes também acharam um defeito do exemplo oficial do echo bot: num `\r\n`, o `\n` entrava na linha seguinte (CT4).
+  * **A API assíncrona emulada.** A KL25Z não tem a API assíncrona no Zephyr. A `lib/uart_assincrona` entrega os mesmos eventos e estruturas, e o exemplo oficial rodou quase sem mudanças, inclusive com as duas placas trocando pacotes (CT7).
+  * **LEDs conferidos no pino.** O PC leu o pino de cada LED pela sonda, sem parar a placa (CT9 e CT8 da etapa 2), em vez de depender só de um vídeo.
+
+* **O que foi mais desafiador:**
+  * **A infraestrutura deu mais trabalho do que o firmware.** Vários problemas falhavam sem nenhuma mensagem de erro:
+    * o reset pelo LinkServer roda sem erro, mas não reinicia a placa; só um firmware que imprime sem parar provou isso (seção 2.2);
+    * o `west flash` recompila antes de gravar;
+    * um overlay novo só entra num build do zero;
+    * o relógio do Python no Windows anda de 15,6 em 15,6 ms;
+    * o log do Zephyr sai com até 1 s de atraso.
+  * **Separar erro do teste de erro do firmware.** No async API, das três causas de falha da primeira fase verde, duas eram do teste. Uma delas foi esperar um buffer vazio depois de ele já ter recebido 5 bytes: a biblioteca respondeu 27 + 13, que é o certo.
+  * **A fiação.** Um jumper fora do lugar foi achado forçando o TX em 0 e lendo os pinos. Depois, a própria ferramenta de medição errou: as escritas pela sonda saíam atrasadas, e um fio bom pareceu solto, o que levou a refazer a fiação e trocar placas sem necessidade. A lição foi testar também o instrumento de medida.
+
+* **Limitações e pendências:**
+  * A emulação não usa DMA: cada byte passa por uma interrupção. Ela atende uma UART só, e o timeout tem a resolução do tick, de 100 a 200 µs.
+  * O CT0c (resetar uma placa não reinicia a outra) não foi repetido com as placas trocadas.
+  * O LED foi conferido no pino, não na luz; não há vídeo.
