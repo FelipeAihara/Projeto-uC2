@@ -264,9 +264,9 @@ E os pinos dos LEDs da placa B no CT9, lidos pelo pyocd:
 
 ## 3.5 Diagramas de Sequência D2
 
-Vide material de apoio: https://d2lang.com/tour/sequence-diagrams/
+Diagrama do que foi implementado ([código D2](docs/sequence-diagrams/echo_bot.d2)), com a sintaxe de https://d2lang.com/tour/sequence-diagrams/. Ele mostra a saudação depois do reset, o caminho de uma linha pela ponte da A, pela interrupção, pela fila e pela thread principal da B (CT1), a truncagem (CT3) e a fila cheia (CT6), com os LEDs.
 
-Adicionar arquivos (diagrama completo e o código-base para geração do diagrama) em `docs/sequence-diagrams/`.
+![Echo bot na placa B, pela ponte da placa A](docs/sequence-diagrams/echo_bot.svg)
 
 ---
 

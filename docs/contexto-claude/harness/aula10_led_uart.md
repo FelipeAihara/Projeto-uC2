@@ -6,19 +6,28 @@
 | **Drive** | Ainda não existe pasta para esta aula |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
 | **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
-| **Situação** | 07/12: plano com duas placas aprovado, passos 0, 1 e 2 feitos. O CT0 passou com o reset pelo pyocd, e o enlace UART1 com a ponte passou nos cinco casos (CT-E1 a CT-E5). **Próximo: passo 3, o echo bot na placa B, com a ponte na A.** Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. |
+| **Situação** | 07/12: plano com duas placas aprovado, passos 0 a 3 feitos. O CT0 passou com o reset pelo pyocd, o enlace UART1 com a ponte passou nos cinco casos (CT-E1 a CT-E5), e o echo bot na placa B passou nos nove casos (CT1 a CT9). **Próximo: passo 4, o async API (etapa 2).** |
 
 ## PRÓXIMO PASSO: comece por aqui
 
-**Passo 3 do plano: echo bot na placa B, com a ponte na A** (seção 3 do README). As placas ficam na montagem cruzada.
+**Passo 4 do plano: async API** (seção 4 do README). As placas ficam na montagem cruzada, com a ponte na A.
+
+1. Testes antes do código: `testes/test_async_api.py`, com os casos de "Casos planejados para o async" (mais abaixo), com a B no async e a A na ponte; o caso 7 é com as duas placas no async. Comportamento esperado e casos na seção 4 do README. Commit.
+2. Fase vermelha com o esqueleto (`src/async_api.c`) na B. Commit.
+3. Implementação: `lib/uart_assincrona` (a API assíncrona emulada sobre a UART por interrupção, decisão 1) e `src/async_api.c`, com base em `samples/drivers/uart/async_api`. Os dois entram no `CMakeLists.txt`. Commit.
+4. Fase verde, evidências em `docs/evidence/async_api/`, seção 4 do README e diagrama D2. Commit.
+
+Para gravar a B, use `west flash -d <build> --probe 0200000025354e450049400e47d6000c2611000097969900`. Para um build de fonte temporária, acrescente `--no-rebuild`. Confira o que está em cada placa comparando a flash com o `zephyr.bin` pelo pyocd.
+
+## Passo 3: echo bot na placa B, com a ponte na A (feito em 07/12)
+
+Seção 3 do README. As placas ficaram na montagem cruzada.
 
 1. **Testes antes do código (feito em 07/12):** `testes/test_echo_bot.py` foi adaptado à bancada. O PC fala pela COM da A, que roda a ponte conferida no `setUpClass`, reseta a B e ouve o console dela. Entraram o CT8 (o console da B não mostra `Echo:` nem a saudação) e o CT9, que lê os pinos dos LEDs da B no `GPIOB_PDOR` pelo pyocd: o verde acende pelo menos 3 vezes com 3 ecos, e o vermelho fica apagado até uma linha truncada e aceso depois. O vídeo fica como complemento. Casos e comportamento esperado na seção 3 do README. Decisões dos LEDs: o verde pisca 100 ms por eco, e o vermelho fica aceso até o reset.
 2. **Fase vermelha (feito em 07/12):** com o esqueleto do echo bot na B e a ponte na A, conferidos na flash, os nove casos falharam por falta de saudação. A B deu boot com o esqueleto.
 3. **Implementação (feito em 07/12, `0eb719d`):** `src/echo_bot.c` sobre o alias `uart-enlace` e `lib/led_status`, que entra no `CMakeLists.txt` para o echo bot e o async API. O exemplo oficial guarda o `\n` de um `\r\n` como primeiro caractere da linha seguinte; o nosso ignora o Enter com a linha vazia.
-4. **Fase verde (feito em 07/12):** os nove casos passaram. CT1 em 3,7 ms; CT6 com 27 ecoadas e 13 perdidas; CT9 com 3 piscos do verde e o vermelho aceso depois da linha longa. Evidências em `docs/evidence/echo_bot/`. Falta o diagrama D2 (PC → A → B → A → PC) da seção 3.5.
+4. **Fase verde (feito em 07/12):** os nove casos passaram. CT1 em 3,7 ms; CT6 com 27 ecoadas e 13 perdidas; CT9 com 3 piscos do verde e o vermelho aceso depois da linha longa. Evidências em `docs/evidence/echo_bot/`. Diagrama D2 em `docs/sequence-diagrams/echo_bot.d2` (e `.svg`), na seção 3.5. **Passo 3 feito.**
 5. Pendência do passo 2: o CT0c (reset seletivo) não foi repetido com a placa B nova.
-
-Para gravar a B, use `west flash -d <build> --probe 0200000025354e450049400e47d6000c2611000097969900`. Para um build de fonte temporária, acrescente `--no-rebuild`.
 
 ## Passo 2: enlace UART1 e ponte (feito em 07/12)
 
@@ -95,8 +104,8 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 | 0 | Replanejamento com duas placas: README (seções 1, 2 e 2.3) e este arquivo | **Feito em 07/12** |
 | 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | **Feito em 07/12** (passou na tentativa 4, com o reset pelo pyocd) |
 | 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | **Feito em 07/12** (os cinco casos passaram; diagrama D2 feito) |
-| 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | Próximo; CT1 a CT7 escritos em `7fe1b7a` |
-| 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | — |
+| 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | **Feito em 07/12** (os nove casos passaram; diagrama D2 feito) |
+| 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | Próximo |
 | 5 | Conclusões | — |
 
 Cada passo com teste tem um commit por fase: testes, vermelho, implementação, verde e diagrama D2.
