@@ -1,0 +1,46 @@
+/*
+ * UART1 da KL25Z: o enlace entre as placas A e B (seção 2.3 do README).
+ *
+ * O devicetree da KL25Z no Zephyr 4.5 só declara a UART0, que é o console e
+ * está ligada ao DAPLink. Este overlay declara a UART1 nos pinos PTE0 (TX,
+ * J2-18) e PTE1 (RX, J2-20), e o Zephyr o aplica sozinho a todo build para
+ * a frdm_kl25z, por estar em boards/ com o nome da placa.
+ *
+ * - interrupt-names = "status": o driver uart_mcux só liga a interrupção com
+ *   esse nome. Sem ele, a recepção falha sem dar erro.
+ * - clocks: a UART1 usa o clock do barramento; o portão de clock é o bit 11
+ *   do SIM_SCGC4 (offset 0x1034).
+ * - bias-pull-up: segura o RX em nível alto quando o fio está solto ou a
+ *   outra placa está em reset, para o ruído não virar bytes falsos.
+ */
+
+/ {
+	aliases {
+		uart-enlace = &uart1;
+	};
+};
+
+&{/soc} {
+	uart1: uart@4006b000 {
+		compatible = "nxp,kinetis-uart";
+		reg = <0x4006b000 0x1000>;
+		interrupts = <13 0>;
+		interrupt-names = "status";
+		clocks = <&sim KINETIS_SIM_CLOCK(KINETIS_SIM_BUS_CLK, 0x1034, 11)>;
+		current-speed = <115200>;
+		pinctrl-0 = <&uart1_default>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};
+
+&pinctrl {
+	uart1_default: uart1_default {
+		group0 {
+			pinmux = <UART1_RX_PTE1>, <UART1_TX_PTE0>;
+			drive-strength = "low";
+			slew-rate = "slow";
+			bias-pull-up;
+		};
+	};
+};

@@ -42,6 +42,26 @@
         "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "$env{binaryDir}",
         "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "$env{binaryDir}"
       }
+    },
+    {
+      "name": "ponte",
+      "displayName": "ponte",
+      "generator": "Ninja",
+      "binaryDir": "${fileDir}/build_ponte",
+      "inherits": "build-env",
+      "cacheVariables": {
+        "APP_DIR": {
+          "type": "PATH",
+          "value": "${fileDir}"
+        },
+        "BOARD": "frdm_kl25z",
+        "CMAKE_BUILD_TYPE": "build",
+        "CONF_FILE": "${fileDir}/prj.conf;${fileDir}/ponte.conf",
+        "ZEPHYR_BASE": "$env{ZEPHYR_BASE}",
+        "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "$env{binaryDir}"
+      }
     }
   ],
   "buildPresets": [
@@ -54,6 +74,11 @@
       "name": "async_api",
       "displayName": "async_api",
       "configurePreset": "async_api"
+    },
+    {
+      "name": "ponte",
+      "displayName": "ponte",
+      "configurePreset": "ponte"
     }
   ],
   "include": [

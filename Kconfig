@@ -1,17 +1,21 @@
-# Aula 10: escolhe o firmware de cada etapa da atividade.
-# A etapa 1 é o padrão; o async_api.conf troca para a etapa 2.
+# Aula 10: escolhe o firmware gravado na placa.
+# O echo bot (etapa 1) é o padrão; o async_api.conf troca para a etapa 2, e o
+# ponte.conf, para a ponte da bancada (seção 2.4 do README).
 
 mainmenu "Aula 10 - Comunicação UART"
 
-choice ETAPA
-	prompt "Etapa da atividade"
-	default ETAPA_ECHO_BOT
+choice FIRMWARE
+	prompt "Firmware da placa"
+	default FIRMWARE_ECHO_BOT
 
-config ETAPA_ECHO_BOT
+config FIRMWARE_ECHO_BOT
 	bool "Etapa 1: echo bot (src/echo_bot.c)"
 
-config ETAPA_ASYNC_API
+config FIRMWARE_ASYNC_API
 	bool "Etapa 2: async API emulada (src/async_api.c)"
+
+config FIRMWARE_PONTE
+	bool "Bancada: ponte entre o PC (UART0) e o fio (UART1) (src/ponte.c)"
 
 endchoice
 

@@ -15,7 +15,7 @@
 1. ~~Casar A e B com as etiquetas do usuário.~~ **Feito em 07/12:** o usuário tirou o USB da placa marcada A, e a série que sumiu foi a `…0028…`, a A do código. Etiquetas e código batem.
 2. Material: 4 fios jumper, 3 para ligar A e B e 1 para o loopback.
 3. **Testes antes do código (feito em 07/12):** `testes/test_enlace.py`, com o CT-E1 (loopback), o CT-E2 (A → B), o CT-E3 (B → A), o CT-E4 (rajada de 2048 bytes) e o CT-E5 (rajadas nos dois sentidos ao mesmo tempo). A montagem dos fios é declarada em `MONTAGEM` (`loopback` ou `cruzada`); os casos da outra montagem ficam *skipped*. Casos na seção 2.4 do README. **No passo 2, as duas placas rodam a ponte**, para o PC injetar numa ponta e conferir na outra.
-4. Esqueleto da ponte (só avisa `ponte: pronta`), com a UART1 no overlay, a escolha `ETAPA_*` do Kconfig renomeada para `FIRMWARE_*`, o `ponte.conf` e um preset. Gravar o esqueleto nas duas placas.
+4. Esqueleto da ponte (só avisa `ponte: pronta`), com a UART1 no overlay, a escolha `ETAPA_*` do Kconfig renomeada para `FIRMWARE_*`, o `ponte.conf` e um preset. **Feito em 07/12:** os três firmwares compilam, todos com a UART1 no devicetree. Falta gravar o esqueleto nas duas placas.
 5. Jumper de loopback na placa A (J2-18 com J2-20), sem fios até a B. CT-E1 vermelho, com commit de `docs/evidence/enlace/tdd_vermelho_loopback.txt`. Implementar `src/ponte.c`, gravar na A e rodar o CT-E1 verde.
 6. Tirar o jumper e ligar os fios cruzados. CT-E2 a CT-E5 vermelhos, com a B ainda no esqueleto. Gravar a ponte na B e rodar os casos verdes.
 7. Resultados na seção 2.4 do README e diagrama D2.
@@ -62,7 +62,7 @@ O usuário passou a ter duas FRDM-KL25Z e pediu o exercício com as placas conve
 
 - **Enlace:** UART1 em PTE0 (TX, J2-18) e PTE1 (RX, J2-20), com fios cruzados e GND comum (J2-14). Um documento da NXP troca o J2-18 e o J2-20; a NXP e o esquemático confirmam esta versão. A UART0 continua sendo o console de cada placa.
 - **A UART1 não existe no devicetree da KL25Z no Zephyr 4.5.** Um teste de compilação isolado, fora do repositório, confirmou este overlay: `uart1: uart@4006b000`, `compatible = "nxp,kinetis-uart"`, `interrupts = <13 0>` com `interrupt-names = "status"`, `clocks = <&sim KINETIS_SIM_CLOCK(KINETIS_SIM_BUS_CLK, 0x1034, 11)>` e pinctrl `UART1_RX_PTE1` e `UART1_TX_PTE0`. **Sem o nome "status", o driver `uart_mcux` não liga a interrupção, e a recepção falha sem dar erro.** Falta provar no hardware (CT-E1).
-- **Três firmwares no Kconfig:** `ponte` (placa A: repassa bytes entre o PC e o fio; é o terminal do echo bot e o instrumento dos testes), `echo_bot` (placa B) e `async_api` (placa B, e também a A no teste final). No passo 2, a escolha `ETAPA_*` passa a se chamar `FIRMWARE_*`, porque a ponte não é uma etapa.
+- **Três firmwares no Kconfig:** `ponte` (placa A: repassa bytes entre o PC e o fio; é o terminal do echo bot e o instrumento dos testes), `echo_bot` (placa B) e `async_api` (placa B, e também a A no teste final). Desde o passo 2, a escolha se chama `FIRMWARE_*`, e não mais `ETAPA_*`, porque a ponte não é uma etapa. No passo 2, as duas placas rodam a ponte.
 - **Gravar e resetar uma placa específica:** para gravar, `west flash -d <build> --probe <serial>`; o runner do LinkServer ignora o `--dev-id` do west. Para resetar, `python -m pyocd reset -u <serial> -t kl25z -m hw`. O `LinkServer probe <serial> wiretimedreset 50` roda sem erro, mas não reinicia a placa com o DAPLink (CT0, tentativa 3).
 - Os casos CT1 a CT7 do echo bot continuam os mesmos. Muda só a bancada: o PC fala pela COM da placa A e reseta a placa B.
 
@@ -129,12 +129,14 @@ Com a placa B no async e a A na ponte:
 
 ## Arquivos da branch
 
-- `src/echo_bot.c`, `src/async_api.c`: esqueletos por enquanto.
-- `CMakeLists.txt`: compila o arquivo de `src/` da etapa escolhida no Kconfig.
-- `Kconfig`: a escolha da etapa, com `ETAPA_ECHO_BOT` (padrão) ou `ETAPA_ASYNC_API`.
-- `prj.conf`: o que vale para as duas etapas (`SERIAL`, `UART_INTERRUPT_DRIVEN`, `GPIO`).
+- `src/echo_bot.c`, `src/async_api.c`, `src/ponte.c`: esqueletos por enquanto. O da ponte só avisa `ponte: pronta`.
+- `CMakeLists.txt`: compila o arquivo de `src/` do firmware escolhido no Kconfig.
+- `Kconfig`: a escolha do firmware, com `FIRMWARE_ECHO_BOT` (padrão), `FIRMWARE_ASYNC_API` ou `FIRMWARE_PONTE`. Até 07/12, se chamava `ETAPA_*`.
+- `prj.conf`: o que vale para os três firmwares (`SERIAL`, `UART_INTERRUPT_DRIVEN`, `GPIO`).
 - `async_api.conf`: liga a etapa 2 e acrescenta `LOG`, `NET_BUF` e `TEST_RANDOM_GENERATOR`.
-- `CMakePresets.json` e `.vscode/`: o projeto da extensão MCUXpresso, com as configurações de build `build` (etapa 1, em `build/`) e `async_api` (etapa 2, em `build_async_api/`). O `mcux_include.json` tem caminhos deste computador e fica fora do git. A extensão o recria no primeiro build.
-- `testes/`: `uart_teste.py`, `test_infra.py` e `test_echo_bot.py`.
+- `ponte.conf`: liga a ponte da bancada.
+- `boards/frdm_kl25z.overlay`: a UART1 (PTE0/PTE1, com pull-up) e o alias `uart-enlace`, em todos os firmwares. **Um overlay novo só entra num build do zero** (`west build -p always`): o build incremental não reconfigura o CMake e segue sem ele, sem avisar. Aconteceu em 07/12 com `build/` e `build_async_api/`.
+- `CMakePresets.json` e `.vscode/`: o projeto da extensão MCUXpresso, com as configurações de build `build` (etapa 1, em `build/`), `async_api` (etapa 2, em `build_async_api/`) e `ponte` (em `build_ponte/`). O `mcux_include.json` tem caminhos deste computador e fica fora do git. A extensão o recria no primeiro build.
+- `testes/`: `uart_teste.py`, `test_infra.py`, `test_enlace.py` e `test_echo_bot.py`.
 - `docs/evidence/echo_bot/`, `docs/evidence/async_api/`, `docs/sequence-diagrams/` (com `.gitkeep`).
 - `docs/contexto-claude/`: este contexto, trazido do computador anterior. O `platformio.ini` da Aula 7 está guardado em `harness/platformio_aula7_semaforo.ini`.
