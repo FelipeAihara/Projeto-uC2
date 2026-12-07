@@ -1,0 +1,12 @@
+# CT8 – Pino do LED verde da placa B (PTB19, GPIOB_PDOR, lido pelo pyocd)
+# 10330 amostras; 'Sending' do log em 2,595 s, 7,212 s, 12,230 s, 17,230 s, 22,227 s
+
+[   2.597 s] verde=apagado
+[   7.210 s] verde=aceso
+[   7.313 s] verde=apagado
+[  12.211 s] verde=aceso
+[  12.311 s] verde=apagado
+[  17.211 s] verde=aceso
+[  17.311 s] verde=apagado
+[  22.211 s] verde=aceso
+[  22.313 s] verde=apagado
