@@ -1,0 +1,18 @@
+# Aula 10: escolhe o firmware de cada etapa da atividade.
+# A etapa 1 é o padrão; o async_api.conf troca para a etapa 2.
+
+mainmenu "Aula 10 - Comunicação UART"
+
+choice ETAPA
+	prompt "Etapa da atividade"
+	default ETAPA_ECHO_BOT
+
+config ETAPA_ECHO_BOT
+	bool "Etapa 1: echo bot (src/echo_bot.c)"
+
+config ETAPA_ASYNC_API
+	bool "Etapa 2: async API emulada (src/async_api.c)"
+
+endchoice
+
+source "Kconfig.zephyr"

@@ -12,9 +12,9 @@ Atividade: Comunicação UART
 
 * Objetivo: implementar, testar e documentar aplicações de comunicação UART baseadas nos exemplos oficiais “echo_bot” e “async_api”, utilizando desenvolvimento orientado a testes, diagramas de sequência D2 e registro de evidências.
 
-* Plataforma: FRDM-KL25Z (MKL25Z128VLK4, Cortex-M0+), Zephyr 4.2 compilado pelo PlatformIO. Um ambiente do PlatformIO por etapa: `pio run -e echo_bot -t upload` e `pio run -e async_api -t upload` (ver `platformioini.example`).
+* Plataforma: FRDM-KL25Z (MKL25Z128VLK4, Cortex-M0+), Zephyr 4.5 compilado pelo west (até 06/12, Zephyr 4.2 compilado pelo PlatformIO). Um firmware por etapa, escolhido no Kconfig: `west build -b frdm_kl25z` compila a etapa 1 em `build/`, e `west build -b frdm_kl25z -d build_async_api --extra-conf async_api.conf` compila a etapa 2 em `build_async_api/`. Para gravar, `west flash -d <pasta do build>`.
 
-* **Limitação da placa que muda a Etapa 2:** os drivers de UART da KL25Z no Zephyr 4.2 só oferecem a API por interrupção. A API assíncrona (`CONFIG_UART_ASYNC_API`) exige `SERIAL_SUPPORT_ASYNC`, que nenhum deles declara, e o exemplo oficial não compila nesta placa. A Etapa 2 usa uma camada própria, `lib/uart_assincrona`, que oferece a mesma API sobre a UART por interrupção (seção 4).
+* **Limitação da placa que muda a Etapa 2:** os drivers de UART da KL25Z no Zephyr (conferido no 4.2 e no 4.5) só oferecem a API por interrupção. A API assíncrona (`CONFIG_UART_ASYNC_API`) exige `SERIAL_SUPPORT_ASYNC`, que nenhum deles declara, e o exemplo oficial não compila nesta placa. A Etapa 2 usa uma camada própria, `lib/uart_assincrona`, que oferece a mesma API sobre a UART por interrupção (seção 4).
 
 * LEDs da placa como evidência visual: o verde pisca a cada dado entregue (linha ecoada ou pacote enviado), e o vermelho acende quando um dado se perde (linha truncada ou fila cheia).
 
