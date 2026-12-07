@@ -14,10 +14,13 @@
 
 1. ~~Casar A e B com as etiquetas do usuário.~~ **Feito em 07/12:** o usuário tirou o USB da placa marcada A, e a série que sumiu foi a `…0028…`, a A do código. Etiquetas e código batem.
 2. Material: 4 fios jumper, 3 para ligar A e B e 1 para o loopback.
-3. **Testes antes do código:** `testes/test_enlace.py` com o CT-E1 (loopback, com um jumper entre J2-18 e J2-20 na placa A), o CT-E2 (A → B), o CT-E3 (B → A) e o CT-E4 (rajada de 2 KB). Commit.
-4. Fase vermelha contra um esqueleto da ponte. Commit com `tdd_vermelho.txt`; antes, encurtar os caminhos locais dos tracebacks.
-5. Implementação: `boards/frdm_kl25z.overlay` (UART1, com `interrupt-names = "status"`), a escolha `ETAPA_*` do Kconfig renomeada para `FIRMWARE_*`, `ponte.conf`, um preset no `CMakePresets.json` e `src/ponte.c`. **Cada gravação precisa do OK do usuário.**
-6. Fase verde, evidências, seção 2.4 do README e diagrama D2.
+3. **Testes antes do código (feito em 07/12):** `testes/test_enlace.py`, com o CT-E1 (loopback), o CT-E2 (A → B), o CT-E3 (B → A), o CT-E4 (rajada de 2048 bytes) e o CT-E5 (rajadas nos dois sentidos ao mesmo tempo). A montagem dos fios é declarada em `MONTAGEM` (`loopback` ou `cruzada`); os casos da outra montagem ficam *skipped*. Casos na seção 2.4 do README. **No passo 2, as duas placas rodam a ponte**, para o PC injetar numa ponta e conferir na outra.
+4. Esqueleto da ponte (só avisa `ponte: pronta`), com a UART1 no overlay, a escolha `ETAPA_*` do Kconfig renomeada para `FIRMWARE_*`, o `ponte.conf` e um preset. Gravar o esqueleto nas duas placas.
+5. Jumper de loopback na placa A (J2-18 com J2-20), sem fios até a B. CT-E1 vermelho, com commit de `docs/evidence/enlace/tdd_vermelho_loopback.txt`. Implementar `src/ponte.c`, gravar na A e rodar o CT-E1 verde.
+6. Tirar o jumper e ligar os fios cruzados. CT-E2 a CT-E5 vermelhos, com a B ainda no esqueleto. Gravar a ponte na B e rodar os casos verdes.
+7. Resultados na seção 2.4 do README e diagrama D2.
+
+Antes de commitar uma saída com falha, encurtar os caminhos locais dos tracebacks.
 
 ## Passo 1: CT0 com duas placas (feito em 07/12)
 

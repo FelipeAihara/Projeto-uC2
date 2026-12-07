@@ -121,7 +121,37 @@ Com a ponte, os bytes viajam de verdade de uma placa à outra, e o PC continua c
 
 ## 2.4 Enlace UART1 e ponte
 
-A preencher no passo 2 da seção 2.3.
+**Comportamento esperado:** com o firmware da ponte (`src/ponte.c`) gravado, a placa repassa byte a byte, sem alterar nada, o que chega do PC pela UART0 para o fio (UART1), e o que chega pelo fio para o PC. Assim o PC injeta bytes no enlace pela porta de uma placa e os lê na porta da outra. No boot, antes de começar a repassar, a ponte avisa `ponte: pronta`. Neste passo, as duas placas rodam a ponte; no passo 3, a placa B passa ao echo bot.
+
+**Montagens.** A variável de ambiente `MONTAGEM` declara como os fios estão. Os casos da outra montagem aparecem como *skipped*, ou seja, não passam.
+
+| Montagem | Fios | Casos |
+|---|---|---|
+| `loopback` | Um jumper do J2-18 ao J2-20 na placa A, que liga o TX da UART1 ao RX da mesma placa. A placa B fica sem fios. | CT-E1 |
+| `cruzada` | Os três fios da seção 2.3. | CT-E2 a CT-E5 |
+
+O CT-E1 prova a UART1 numa placa só (clock, baud rate, pinos e interrupção), antes de envolver a outra placa.
+
+**Casos de teste** (`testes/test_enlace.py`). Antes de cada caso, o PC reseta as placas da montagem, espera o `ponte: pronta` de cada uma e descarta o ruído que o reset de uma placa deixa no fio.
+
+| Caso | Entrada | Saída esperada | Critério de aceitação |
+|---|---|---|---|
+| CT-E1 | `CT-E1: loopback na placa A\r\n` na porta da A | Os mesmos bytes, de volta na porta da A | Iguais, em até 0,5 s |
+| CT-E2 | `CT-E2: da placa A para a B\r\n` na porta da A | A mesma linha na porta da B, e nada na porta da A | Iguais, em até 0,5 s, sem bytes a mais |
+| CT-E3 | `CT-E3: da placa B para a A\r\n` na porta da B | A mesma linha na porta da A, e nada na porta da B | Iguais, em até 0,5 s, sem bytes a mais |
+| CT-E4 | Rajada de 2048 bytes na porta da A, com cada valor de byte (0 a 255) oito vezes | Os 2048 bytes, na mesma ordem, na porta da B | Iguais, em até 3 s |
+| CT-E5 | Uma rajada de 2048 bytes em cada porta, ao mesmo tempo | Cada rajada inteira na porta da outra placa | Iguais, em até 3 s |
+
+O CT-E4 e o CT-E5 medem também a bancada: os bytes passam pelo DAPLink das duas placas. Se faltar um byte, o defeito pode estar no DAPLink, e não na ponte; o CT-E1 e os casos curtos ajudam a separar as duas coisas.
+
+Para rodar, com a ponte gravada e os fios na montagem declarada:
+
+```
+$env:MONTAGEM = "loopback"   # ou "cruzada"
+python -m unittest discover -s testes -p "test_enlace.py" -v
+```
+
+**Resultados:** a preencher, com as fases vermelha e verde de cada montagem.
 
 ---
 
