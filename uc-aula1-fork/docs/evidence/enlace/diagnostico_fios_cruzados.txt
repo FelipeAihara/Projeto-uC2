@@ -1,0 +1,93 @@
+# Teste elétrico da montagem cruzada (2026-12-07 16:57:11)
+# Com o bit SBK da UART1 de uma placa ligado, o TX dela (PTE0) fica em 0. O PTE1 da outra
+# placa tem de ir a 0 junto, e o da própria placa ficar em 1 (pull-up). Níveis lidos no
+# GPIOE_PDIR das duas placas pelo pyocd, sem pará-las.
+#
+# ATENÇÃO: nas seções da montagem cruzada antes da última, o resultado "B.PTE0 -> A.PTE1: NÃO"
+# é um erro do método, não da fiação. O pyocd só executava a escrita na placa B na leitura
+# seguinte da própria B, e o PTE1 da A era lido antes; por isso ele aparece em 0 com um passo de
+# atraso, na linha "restaurado". A última seção corrige o método e mostra os dois sentidos
+# ligados. As seções de loopback não são afetadas: nelas, a leitura é na mesma placa da escrita.
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Depois de o usuário refazer o fio do PTE0 da B ao PTE1 da A (2026-12-07 17:01:20)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Com a placa B trocada por outra (série 0200000025354E45...) (2026-12-07 17:06:35)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Com os dois fios trocados de caminho entre si (2026-12-07 17:13:27)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Loopback nas duas placas, sem fios entre elas (2026-12-07 17:20:09)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=0  B.PTE0=1 B.PTE1=1
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=0
+restaurado:      A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> A.PTE1: ligado
+B.PTE0 -> B.PTE1: ligado
+
+## Montagem cruzada refeita a partir das posições do loopback (2026-12-07 17:26:18)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Mesma montagem, medida de novo com cada escrita forçada antes da leitura (2026-12-07 17:27:20)
+
+Correção do método: o pyocd guarda as escritas numa fila e só as executa na próxima leitura da
+mesma sonda. Nas medições anteriores, a escrita na placa B ainda não tinha acontecido quando o
+PTE1 da A era lido, e o sentido B -> A saía com um passo de atraso. Agora cada escrita é lida de
+volta na mesma placa antes da medição.
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=0  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: ligado
+
+## Com a placa A trocada por outra (série 0200000027944E45...) (2026-12-07 18:00:28)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=0  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: ligado

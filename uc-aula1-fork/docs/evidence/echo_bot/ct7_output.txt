@@ -1,0 +1,12 @@
+# CT7 – Saudação depois do reset
+# 2026-12-07 17:50:36, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: PASSOU (saudação 1.12 s depois do início do reset)
+
+[   0.220 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.124 s] PC: "<pyocd terminou o reset>"
+[   1.124 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   1.124 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"
+[   1.347 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   2.246 s] PC: "<pyocd terminou o reset>"
+[   2.246 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   2.246 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"

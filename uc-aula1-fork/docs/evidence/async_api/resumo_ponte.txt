@@ -1,0 +1,9 @@
+# Etapa 2 – Resumo dos casos CT1 a CT6 e CT8 (async API na B, ponte na A)
+
+CT1: ciclo 0: 3 de 3, ciclo 1: 3 de 3, ciclo 2: 1 de 1, ciclo 3: 1 de 1, ciclo 4: 2 de 2
+CT2: RX ligado -> RX_RDY 48 65 6c 6c 6f; RX desligado -> nenhum RX_RDY
+CT3: intervalos no PC, a partir do ciclo 1: 5,018 s, 5,000 s, 4,997 s; pelo carimbo do log da placa, desde o ciclo 0: 5,000 s, 5,001 s, 5,000 s, 5,000 s
+CT4: ligado, desligado, ligado, desligado, ligado
+CT5: RX_RDY de 32 e de 8 bytes, com os 40 bytes na ordem
+CT6: dois RX_RDY, 41 e 42
+CT8: verde aceso no envio e apagado no meio dos ciclos [1, 2, 3, 4]

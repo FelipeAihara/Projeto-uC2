@@ -1,0 +1,5 @@
+# CT0 – Reset pelo pino e leitura do boot (tentativa 2)
+# 2026-12-06 20:58:28, porta COM15, 115200 bps
+# Resultado: FALHOU: nenhum banner em 3 s
+
+[   0.000 s] PC -> placa: "<reset pelo pino de reset>"

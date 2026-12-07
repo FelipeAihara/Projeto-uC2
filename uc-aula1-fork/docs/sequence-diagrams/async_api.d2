@@ -1,0 +1,61 @@
+# Passo 4 (seção 4 do README): async API na placa B, com a API assíncrona emulada.
+# Gerar a imagem:  d2 docs/sequence-diagrams/async_api.d2 docs/sequence-diagrams/async_api.svg
+
+title: |md
+  # Etapa 2: async API (CT1, CT5, CT2 e CT8)
+  A placa B roda o exemplo oficial sobre lib/uart_assincrona; a placa A roda a ponte.
+  Medidas da fase verde (07/12).
+| {near: top-center}
+
+async: {
+  shape: sequence-diagram
+
+  pc: "PC\n(testes/test_async_api.py)"
+  a: "Placa A\nponte"
+  lib: "Placa B\nlib/uart_assincrona\n(interrupção da UART1 e k_timer)"
+  cb: "Placa B\nuart_callback"
+  main: "Placa B\nthread principal"
+  log: "Placa B\nlog no console (UART0)"
+
+  ciclo0: "Ciclo com o RX ligado (CT1, CT4 e CT8)" {
+    shape: edge-group
+    main -> log: "Loop 0: Sending 3 packets"
+    main -> lib: "uart_assinc_tx(pacote 0) -> 0"
+    main -> lib: "uart_assinc_tx(pacote 1) -> -EBUSY: vai para a k_fifo"
+    lib -> a: "\"Loop 0: Packet: 0\\r\\n\", um byte por interrupção, pelo fio"
+    a -> pc: "o pacote pela COM da A"
+    lib -> cb: "UART_TX_DONE"
+    cb -> cb: "LED verde; tira o pacote 1 da fila"
+    cb -> lib: "uart_assinc_tx(pacote 1)"
+    main -> lib: "uart_assinc_rx_enable(buffer 0, 32 bytes, 100 µs)"
+    lib -> cb: "UART_RX_BUF_REQUEST"
+    cb -> lib: "uart_assinc_rx_buf_rsp(buffer 1)"
+    main -> log: "RX is now enabled; k_sleep(5 s)"
+    log -> pc: "o log pelo console da B (ciclos a cada 5,000 s pela placa)"
+  }
+
+  ct5: "CT5: 40 bytes com o RX ligado" {
+    shape: edge-group
+    pc -> a: "40 bytes pela COM da A"
+    a -> lib: "pelo fio, um byte por interrupção"
+    lib -> cb: "buffer 0 cheio: UART_RX_RDY (32 bytes)"
+    cb -> log: "RX_RDY: hexdump dos 32 bytes"
+    lib -> cb: "UART_RX_BUF_RELEASED (buffer 0) e UART_RX_BUF_REQUEST"
+    cb -> lib: "uart_assinc_rx_buf_rsp(buffer 0)"
+    lib -> lib: "k_timer vence 100 a 200 µs depois do último byte"
+    lib -> cb: "UART_RX_RDY (8 bytes, no buffer 1)"
+    cb -> log: "RX_RDY: hexdump dos 8 bytes"
+    log -> pc: "dois RX_RDY: 32 + 8"
+  }
+
+  ciclo1: "Ciclo seguinte: RX desligado (CT2)" {
+    shape: edge-group
+    main -> lib: "uart_assinc_rx_disable()"
+    lib -> cb: "UART_RX_RDY do que restava, UART_RX_BUF_RELEASED e UART_RX_DISABLED"
+    main -> log: "RX is now disabled"
+    pc -> a: "\"Hello\" pela COM da A"
+    a -> lib: "pelo fio"
+    lib -> lib: "RX desligado: os bytes são descartados na interrupção"
+    log -> pc: "nenhum RX_RDY neste ciclo"
+  }
+}

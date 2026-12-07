@@ -1,0 +1,13 @@
+# CT8 – O eco sai pelo fio, não pelo console da B
+# 2026-12-07 18:01:00, placa A (série 0200000027944E450026301565600027D841000097969900, COM11), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: PASSOU (eco pela porta da A; o console da B só mostrou o boot)
+
+[   0.223 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.140 s] PC: "<pyocd terminou o reset>"
+[   1.141 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   1.141 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"
+[   1.250 s] PC -> placa A: "pelo fio\r"
+[   1.252 s] placa A -> PC: "E"
+[   1.252 s] placa A -> PC: "ch"
+[   1.253 s] placa A -> PC: "o"
+[   1.253 s] placa A -> PC: ": pelo fio\r\n"

@@ -1,0 +1,63 @@
+# Passo 2 (seção 2.4 do README): enlace UART1 entre as placas, pela ponte.
+# Gerar a imagem:  d2 docs/sequence-diagrams/enlace_ponte.d2 docs/sequence-diagrams/enlace_ponte.svg
+
+title: |md
+  # Enlace UART1 e ponte (CT-E2 e CT-E3)
+  As duas placas rodam `src/ponte.c`. Tempos medidos na fase verde (07/12).
+| {near: top-center}
+
+enlace: {
+  shape: sequence-diagram
+
+  pc: "PC\n(testes/test_enlace.py)"
+  a0: "Placa A\nUART0 (DAPLink)"
+  ap: "Placa A\nponte (interrupções)"
+  a1: "Placa A\nUART1 (PTE0/PTE1)"
+  b1: "Placa B\nUART1 (PTE0/PTE1)"
+  bp: "Placa B\nponte (interrupções)"
+  b0: "Placa B\nUART0 (DAPLink)"
+
+  preparacao: "Antes de cada caso" {
+    shape: edge-group
+    pc -> ap: "reset de hardware (pyocd, pela sonda da A)"
+    ap -> pc: "\"ponte: pronta\" pela COM da A"
+    pc -> bp: "reset de hardware (pyocd, pela sonda da B)"
+    bp -> pc: "\"ponte: pronta\" pela COM da B"
+    pc -> pc: "descarta o ruído do reset no fio"
+  }
+
+  ct_e2: "CT-E2: da placa A para a B" {
+    shape: edge-group
+    pc -> a0: "linha de 28 bytes pela COM da A"
+    a0 -> ap: "interrupção de RX, um byte por vez"
+    ap -> ap: "guarda em do_pc e liga o TX da UART1"
+    ap -> a1: "interrupção de TX: tira de do_pc e envia"
+    a1 -> b1: "fio: PTE0 da A no PTE1 da B, 115200 bps"
+    b1 -> bp: "interrupção de RX"
+    bp -> bp: "guarda em do_fio e liga o TX da UART0"
+    bp -> b0: "interrupção de TX: tira de do_fio e envia"
+    b0 -> pc: "a mesma linha pela COM da B, em 22 ms"
+    pc -> pc: "confere: iguais, e nada chegou pela COM da A"
+  }
+
+  ct_e3: "CT-E3: da placa B para a A (o caminho espelhado)" {
+    shape: edge-group
+    pc -> b0: "linha de 28 bytes pela COM da B"
+    b0 -> bp: "interrupção de RX"
+    bp -> b1: "do_pc da B, interrupção de TX"
+    b1 -> a1: "fio: PTE0 da B no PTE1 da A"
+    a1 -> ap: "interrupção de RX"
+    ap -> a0: "do_fio da A, interrupção de TX"
+    a0 -> pc: "a mesma linha pela COM da A, em 45 ms"
+  }
+
+  rajadas: "CT-E4 e CT-E5: o mesmo caminho, com 2048 bytes" {
+    shape: edge-group
+    pc -> a0: "rajada de 2048 bytes (CT-E4: só da A)"
+    a0 -> b0: "pela ponte da A, pelo fio e pela ponte da B"
+    b0 -> pc: "os 2048 bytes, iguais, em 192 ms"
+    pc -> b0: "CT-E5: outra rajada pela COM da B, ao mesmo tempo"
+    b0 -> a0: "pelo caminho espelhado"
+    a0 -> pc: "as duas rajadas iguais, em 329 ms"
+  }
+}

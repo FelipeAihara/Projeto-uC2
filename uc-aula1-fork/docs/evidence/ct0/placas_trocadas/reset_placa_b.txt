@@ -1,0 +1,8 @@
+# CT0 – Reset da placa B, ouvindo as placas B e A
+# 2026-12-07 18:40:41, placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), placa A (série 0200000027944E450026301565600027D841000097969900, COM11), 115200 bps
+# Resultado: banner da placa B em 0,00 s; nenhum banner da placa A (janela de 3,00 s depois do fim do reset)
+
+[   0.477 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.446 s] PC: "<pyocd terminou o reset>"
+[   1.447 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n[00:00:00.000,000] <inf> sample: Loop 0: Sending 3 packets\r\n[00:00:00.000,000] <inf> sample: RX is now enabled\r\n"
+[   1.447 s] placa A -> PC: "Loop 0: Packet: 0\r\nLoop 0: Packet: 1\r\nLoop 0: Packet: 2\r\n"

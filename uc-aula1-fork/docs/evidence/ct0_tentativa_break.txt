@@ -1,0 +1,5 @@
+# CT0 – Reset pela serial e leitura do boot
+# 2026-11-30 10:21:30, porta COM15, 115200 bps
+# Resultado: FALHOU: nenhum banner em 3 s
+
+[   0.000 s] PC -> placa: "<break: reset>"

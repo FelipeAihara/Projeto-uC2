@@ -1,0 +1,8 @@
+setUpClass (test_async_api.TestAsyncComPonte) ... skipped 'precisa da ponte na placa A (PLACA_A = async)'
+test_ct7_pacotes_so_com_rx_ligado (test_async_api.TestAsyncNasDuasPlacas.test_ct7_pacotes_so_com_rx_ligado)
+CT7: os pacotes de uma placa aparecem na outra se, e só se, o RX dela estava ligado. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 25.791s
+
+OK (skipped=1)

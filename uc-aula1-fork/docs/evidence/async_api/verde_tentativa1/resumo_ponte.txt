@@ -1,0 +1,3 @@
+# Etapa 2 – Resumo dos casos CT1 a CT6 e CT8 (async API na B, ponte na A)
+
+CT1: ciclo 2: 1 de 1, ciclo 0: 1 de 1, ciclo 1: 1 de 1, ciclo 3: 2 de 2

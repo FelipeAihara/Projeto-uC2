@@ -1,0 +1,11 @@
+test_ct0a_reset_e_boot_da_placa_A (test_infra.TestInfraestrutura.test_ct0a_reset_e_boot_da_placa_A)
+CT0a: depois do reset da placa A, ela imprime o banner do Zephyr em até 3 s. ... ok
+test_ct0b_reset_e_boot_da_placa_B (test_infra.TestInfraestrutura.test_ct0b_reset_e_boot_da_placa_B)
+CT0b: depois do reset da placa B, ela imprime o banner do Zephyr em até 3 s. ... ok
+test_ct0c_reset_so_da_placa_pedida (test_infra.TestInfraestrutura.test_ct0c_reset_so_da_placa_pedida)
+CT0c: o reset de uma placa não reinicia a outra, nos dois sentidos. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.195s
+
+OK
