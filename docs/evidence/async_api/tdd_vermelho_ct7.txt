@@ -1,0 +1,19 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+setUpClass (test_async_api.TestAsyncComPonte) ... skipped 'precisa da ponte na placa A (PLACA_A = async)'
+test_ct7_pacotes_so_com_rx_ligado (test_async_api.TestAsyncNasDuasPlacas.test_ct7_pacotes_so_com_rx_ligado)
+CT7: os pacotes de uma placa aparecem na outra se, e só se, o RX dela estava ligado. ... FAIL
+
+======================================================================
+FAIL: test_ct7_pacotes_so_com_rx_ligado (test_async_api.TestAsyncNasDuasPlacas.test_ct7_pacotes_so_com_rx_ligado)
+CT7: os pacotes de uma placa aparecem na outra se, e só se, o RX dela estava ligado.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 407, in test_ct7_pacotes_so_com_rx_ligado
+    self.assertGreaterEqual(conferidos, 4, f"só {conferidos} envio(s) conferido(s)")
+AssertionError: 0 not greater than or equal to 4 : só 0 envio(s) conferido(s)
+
+----------------------------------------------------------------------
+Ran 1 test in 25.908s
+
+FAILED (failures=1, skipped=1)
