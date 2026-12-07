@@ -62,13 +62,13 @@ Cada etapa segue o ciclo abaixo, e **cada fase é um commit separado**. Assim, o
 5. **Fase verde:** os mesmos testes passam. A saída fica em `tdd_verde.txt`, e a conversa de cada caso com a placa, em `ctN_output.txt` (3.4 e 4.4).
 6. **Diagrama de sequência D2** do que foi implementado (3.5 e 4.5).
 
-**Como os testes rodam:** o PC conduz os testes pela porta serial USB das placas. O módulo `testes/uart_teste.py` abre a porta serial da placa, reseta a placa, envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. No passo 1 da seção 2.3, ele passa a achar e controlar as duas placas. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
+**Como os testes rodam:** o PC conduz os testes pela porta serial USB das placas. O módulo `testes/uart_teste.py` acha cada placa, abre a porta serial dela, reseta a placa pelo pino de reset, envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
 
 ```
 python -m unittest discover -s testes -p "test_echo_bot.py" -v
 ```
 
-A porta padrão é a COM8. Para outra porta, use a variável de ambiente `PORTA_PLACA`.
+O módulo acha a porta de cada placa pelo número de série do DAPLink, e não pelo número da COM, que muda de um computador para outro. O padrão são as placas A e B desta bancada. Para outras placas, use as variáveis de ambiente `SERIE_PLACA_A` e `SERIE_PLACA_B`; o comando `LinkServer probes` mostra os números de série.
 
 ## 2.2 CT0 – Infraestrutura de teste
 

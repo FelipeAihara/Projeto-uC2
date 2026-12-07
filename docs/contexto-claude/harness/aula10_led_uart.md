@@ -6,17 +6,26 @@
 | **Drive** | Ainda não existe pasta para esta aula |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
 | **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
-| **Situação** | 07/12: o plano passou a usar duas placas (aprovado pelo usuário), e o passo 0 está feito: o README e este arquivo descrevem a bancada. **Próximo: passo 1, o CT0 com as duas placas.** Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. O CT0 nunca passou: no computador anterior, nenhum banner chegou em 3 s. |
+| **Situação** | 07/12: plano com duas placas aprovado e passo 0 feito. **Passo 1 em andamento:** as placas estão identificadas e os testes do CT0 (CT0a, CT0b e CT0c) estão escritos; falta gravar o esqueleto nas duas e rodar. Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. O CT0 nunca passou: no computador anterior, nenhum banner chegou em 3 s. |
 
 ## PRÓXIMO PASSO: comece por aqui
 
 **Passo 1 do plano: CT0 com duas placas** (plano completo em "Duas placas (07/12)").
 
-1. O usuário liga as duas placas no USB e marca uma como A e a outra como B, ainda sem fios entre elas. O cabo vai no conector **"SDA"**, não no "KL25Z".
-2. Identificar as placas: `LinkServer probes` dá o número de série de cada uma, e `python -m serial.tools.list_ports -v` dá a COM. Nunca identificar uma placa pela COM, porque o número muda.
-3. **Testes antes do código:** estender `testes/uart_teste.py` para duas placas (achar cada uma pelo número de série e resetar com `LinkServer probe <serial> wiretimedreset 50`) e reescrever `testes/test_infra.py` com o CT0a e o CT0b (banner do Zephyr na COM de A e na de B, em até 3 s depois do reset) e o CT0c (resetar A não reseta B). Commit.
-4. Gravar o esqueleto nas duas com `west flash -d build --probe <serial>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
-5. Rodar o CT0, salvar a evidência, acrescentar a tentativa 3 na seção 2.2 do README e commitar.
+Feito em 07/12:
+
+- As duas placas estão no USB, pelo conector **"SDA"**, sem fios entre elas.
+- Identificação pelo `LinkServer probes` e pelo `python -m serial.tools.list_ports -v`:
+  - **A:** série `0200000026284E450028900666A40029CCA1000097969900`, sonda #1, COM8. É a placa do servo_tracker: rodava o firmware dele em modo calibração (motor travado, imprimindo `angulo = ...`).
+  - **B:** série `0200000026284E450005900666A4001CCCA1000097969900`, sonda #2, COM9. Não imprimia nada.
+  - A e B seguem a ordem das sondas. **Falta casar com as etiquetas que o usuário colou nas placas.** Só importa a partir do passo 2, porque a ponte e o loopback vão na A.
+- `LinkServer probe <série> dapinfo` escolhe a sonda pela série (código 0). Uma série inexistente dá "No probes matched" (código −1), então um erro de série falha alto em vez de resetar a placa errada.
+- Testes escritos: `testes/uart_teste.py` acha cada placa pela série e reseta só ela, e `testes/test_infra.py` tem o CT0a, o CT0b e o CT0c.
+
+Falta:
+
+1. Gravar o esqueleto nas duas com `west flash -d build --probe <série>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa. Isso apaga o firmware do servo_tracker da placa A; para voltar, basta regravá-lo pelo projeto servo_tracker.
+2. Rodar o CT0, salvar a evidência, acrescentar a tentativa 3 na seção 2.2 do README e commitar.
 
 ## O que o enunciado pede
 

@@ -47,7 +47,7 @@ Gerado em 06/12/2026 para levar o trabalho de Microcontroladores 2 a outra máqu
    ```
    O arquivo do patch só existe nesta branch. Copie-o para fora antes de trocar de branch.
 
-8. **Porta serial:** os testes usam a COM8, a porta da placa neste computador. Em outro, o número muda: defina `PORTA_PLACA`, por exemplo `$env:PORTA_PLACA = "COM7"` no PowerShell.
+8. **Placas:** os testes acham cada placa pelo número de série do DAPLink, não pela COM, que muda de número. O padrão são as placas A e B desta bancada, em `testes/uart_teste.py`. Para outras placas, defina `SERIE_PLACA_A` e `SERIE_PLACA_B`, por exemplo `$env:SERIE_PLACA_A = "0200..."` no PowerShell. O `LinkServer probes` mostra os números de série.
 
 ## Como retomar com o Claude Code
 
