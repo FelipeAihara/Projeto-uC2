@@ -1,6 +1,6 @@
 # Projeto-uC2
 
-Atividades da disciplina de Microcontroladores 2, todas na FRDM-KL25Z com Zephyr: controle de LEDs pela UART, comunicação UART, barramento compartilhado entre placas e projeto final (controle de LEDs por PWM).
+Atividades da disciplina de Microcontroladores 2, todas na FRDM-KL25Z com Zephyr: controle de LEDs pela UART, comunicação UART, barramento compartilhado entre placas (sincronismo, detecção de colisão e verificação de integridade) e projeto final (controle de LEDs por PWM).
 
 ## Integrantes:
 
