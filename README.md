@@ -179,23 +179,45 @@ python -m unittest discover -s testes -p "test_enlace.py" -v
 
 ## 3.1 Descrição do Funcionamento
 
-Descrever aqui de forma textual o comportamento esperado baseado no exemplo oficial.
-Link usado como referência:
-[https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html](https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html)
+Referência: o exemplo oficial `samples/drivers/uart/echo_bot` do Zephyr 4.5 ([documentação](https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html)).
+
+**O exemplo oficial:**
+- Recebe os caracteres pela UART por interrupção e os junta numa linha.
+- Quando chega um Enter (`\r` ou `\n`), põe a linha numa fila de mensagens (`k_msgq`), que guarda até 10 linhas de 31 caracteres.
+- A thread principal tira cada linha da fila e responde `Echo: <linha>`.
+- Na partida, mostra duas linhas de saudação: `Hello! I'm your echo bot.` e `Tell me something and press enter:`.
+- Linhas vazias não têm resposta. O que passa de 31 caracteres e as linhas que chegam com a fila cheia são descartados em silêncio.
+
+**Nesta bancada** (seção 2.3), o echo bot roda na placa B e conversa pela UART1, o fio, e não pelo console. O PC fala com ele pela porta da placa A, que roda a ponte (seção 2.4). Os bytes vão do PC à A, atravessam o fio até a B, e o eco faz o caminho de volta. O console da B (UART0) fica só com o boot.
+
+**O que muda em relação ao exemplo,** para a perda de dados aparecer na evidência:
+- Uma linha com mais de 31 caracteres ecoa os 31 primeiros e avisa `Aviso: linha truncada, N caracteres descartados`.
+- Uma linha que chega com a fila cheia se perde, e o eco seguinte vem com `Aviso: N linhas perdidas`.
+- LEDs da placa B: o verde pisca 100 ms a cada eco, e o vermelho acende quando uma linha é truncada ou perdida e fica aceso até o reset.
 
 ## 3.2 Casos de Teste Planejados (TDD)
 
-### CT1 – Eco básico
+Os casos estão em `testes/test_echo_bot.py`. Antes de cada caso, o PC reseta a placa B pela sonda dela e espera a saudação na porta da placa A. A conversa das duas placas fica em `docs/evidence/echo_bot/`.
 
-* Entrada:
-* Saída esperada:
-* Critério de Aceitação:
+| Caso | Entrada (pela porta da A) | Saída esperada (na porta da A) | Critério de aceitação |
+|---|---|---|---|
+| CT1 – Eco básico | `Hello World!\r` | `Echo: Hello World!` | Em até 100 ms, medidos no PC, com a ida e a volta pelo fio |
+| CT2 – Linha vazia | `\r`, `\n` e `\r\n` sozinhos | Nada | Nenhum byte em 500 ms |
+| CT3 – Linha longa | 50 caracteres e `\r` | O eco dos 31 primeiros e `Aviso: linha truncada, 19 caracteres descartados` | Eco exato e aviso com o número certo |
+| CT4 – Terminadores | `abc\r`, `def\n` e `ghi\r\n` | Três ecos: `abc`, `def` e `ghi` | Nenhum eco vazio, nenhum a mais |
+| CT5 – Rajada | 15 linhas de uma vez | Os 15 ecos, na ordem | Sem nenhum aviso de perda |
+| CT6 – Sobrecarga | 40 linhas de uma vez | Ecos na ordem e avisos `Aviso: N linhas perdidas` | Nenhum eco corrompido, e ecoadas + perdidas = 40 |
+| CT7 – Saudação | Reset da placa B | As duas linhas de saudação | Em até 2 s, contados do início do comando de reset |
+| CT8 – Pelo fio | `pelo fio\r` | `Echo: pelo fio` na porta da A | O console da B não mostra `Echo:` nem a saudação: tudo passa pela UART1 |
+| CT9 – LEDs | Três linhas, com 0,3 s entre elas, e depois uma linha de 50 caracteres | Os ecos e o aviso de truncagem | Lidos nos pinos da placa B pelo pyocd: o verde acende pelo menos 3 vezes antes da linha longa, o vermelho fica apagado até ela e aceso depois |
 
-### CT2 – Linha vazia
+Os avisos (CT3 e CT6) e os LEDs (CT9) não existem no exemplo oficial. O CT9 lê o nível dos pinos dos LEDs (PTB19, verde, e PTB18, vermelho), e não a luz em si; um vídeo da placa complementa a evidência.
 
-### CT3 – Linha longa
+Para rodar, com a ponte gravada na placa A, o echo bot na B e os fios na montagem cruzada:
 
-(Adicionar mais casos se necessário.)
+```
+python -m unittest discover -s testes -p "test_echo_bot.py" -v
+```
 
 ## 3.3 Implementação
 
