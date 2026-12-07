@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | **`echo-bot-and-async-api`: é nela que o trabalho continua** (criada em 06/12/2026 a partir da `led-uart`). A `led-uart` (30/11) ficou parada no passo 1, commit `3a0a2d4`. |
-| **Drive** | Ainda não existe pasta para esta aula |
+| **Drive** | Pasta "Aula 10", dentro de "MicroControladores 2" (07/12). Tem o documento "Relatório - Aula 10 - Comunicação UART", no formato do da Aula 6, e a pasta "Evidências - comunicação UART", com 18 arquivos: as saídas das fases, os resumos, a conferência dos fios e os três diagramas. Links omitidos, porque o repositório é público; procure pelo nome. |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
 | **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
 | **Situação** | 07/12: plano com duas placas aprovado, passos 0 a 4 feitos. O CT0 passou com o reset pelo pyocd, o enlace UART1 com a ponte nos cinco casos, o echo bot na placa B nos nove casos, e o async API (com a API assíncrona emulada) nos oito casos, inclusive o CT7 com as duas placas. **Passo 5 também feito: as conclusões estão na seção 5 do README, aprovadas pelo usuário em 07/12.** A bancada ficou com a ponte na A e o async na B. |
@@ -14,7 +14,7 @@ O plano está cumprido. Pendências, todas registradas nas limitações da seç�
 
 1. ~~CT0c com as placas trocadas~~ **Feito em 07/12:** o CT0 inteiro passou (tentativa 5, `docs/evidence/ct0/placas_trocadas/`).
 2. **Vídeo dos LEDs (opcional):** rodar o CT9 do echo bot enquanto o usuário filma a placa B. É preciso gravar o echo bot na B antes.
-3. **Entrega:** a pasta da Aula 10 no Drive ainda não existe, e a folha de entrega leva o link do repositório.
+3. ~~Entrega~~ **Feito em 07/12:** a pasta "Aula 10" no Drive tem o relatório e as evidências. A atividade está finalizada. Se a folha de entrega (Drive > Aula 4) precisar citar a Aula 10, basta o link do repositório, com a branch `echo-bot-and-async-api`.
 
 ## Passo 4: async API (feito em 07/12)
 
