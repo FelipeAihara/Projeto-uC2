@@ -30,3 +30,23 @@ restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
 
 A.PTE0 -> B.PTE1: ligado
 B.PTE0 -> A.PTE1: NÃO
+
+## Com os dois fios trocados de caminho entre si (2026-12-07 17:13:27)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Loopback nas duas placas, sem fios entre elas (2026-12-07 17:20:09)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=0  B.PTE0=1 B.PTE1=1
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=0
+restaurado:      A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> A.PTE1: ligado
+B.PTE0 -> B.PTE1: ligado
