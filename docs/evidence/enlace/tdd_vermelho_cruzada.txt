@@ -1,0 +1,61 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+test_ct_e2_de_A_para_B (test_enlace.TestCruzada.test_ct_e2_de_A_para_B)
+CT-E2: uma linha mandada pela porta da A chega à porta da B, e nada volta à A. ... FAIL
+test_ct_e3_de_B_para_A (test_enlace.TestCruzada.test_ct_e3_de_B_para_A)
+CT-E3: uma linha mandada pela porta da B chega à porta da A, e nada volta à B. ... FAIL
+test_ct_e4_rajada_de_A_para_B (test_enlace.TestCruzada.test_ct_e4_rajada_de_A_para_B)
+CT-E4: uma rajada de 2048 bytes, com todos os valores de byte, vai inteira da A à B. ... FAIL
+test_ct_e5_rajadas_nos_dois_sentidos (test_enlace.TestCruzada.test_ct_e5_rajadas_nos_dois_sentidos)
+CT-E5: uma rajada de 2048 bytes em cada sentido, ao mesmo tempo; as duas chegam inteiras. ... FAIL
+test_ct_e1_loopback_na_placa_A (test_enlace.TestLoopback.test_ct_e1_loopback_na_placa_A)
+CT-E1: o que o PC manda pela porta da A sai pelo fio e volta pela mesma porta. ... skipped 'precisa da montagem loopback (MONTAGEM = cruzada)'
+
+======================================================================
+FAIL: test_ct_e2_de_A_para_B (test_enlace.TestCruzada.test_ct_e2_de_A_para_B)
+CT-E2: uma linha mandada pela porta da A chega à porta da B, e nada volta à A.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_enlace.py", line 151, in test_ct_e2_de_A_para_B
+    self.verificar("ct_e2_a_para_b.txt", "CT-E2 – Da placa A para a B",
+  File "testes\test_enlace.py", line 124, in verificar
+    self.fail("; ".join(problemas))
+AssertionError: placa B: esperava 28 bytes e recebeu 0, diferentes a partir do byte 0; os bytes não chegaram em 0,5 s
+
+======================================================================
+FAIL: test_ct_e3_de_B_para_A (test_enlace.TestCruzada.test_ct_e3_de_B_para_A)
+CT-E3: uma linha mandada pela porta da B chega à porta da A, e nada volta à B.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_enlace.py", line 158, in test_ct_e3_de_B_para_A
+    self.verificar("ct_e3_b_para_a.txt", "CT-E3 – Da placa B para a A",
+  File "testes\test_enlace.py", line 124, in verificar
+    self.fail("; ".join(problemas))
+AssertionError: placa A: esperava 28 bytes e recebeu 0, diferentes a partir do byte 0; os bytes não chegaram em 0,5 s
+
+======================================================================
+FAIL: test_ct_e4_rajada_de_A_para_B (test_enlace.TestCruzada.test_ct_e4_rajada_de_A_para_B)
+CT-E4: uma rajada de 2048 bytes, com todos os valores de byte, vai inteira da A à B.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_enlace.py", line 165, in test_ct_e4_rajada_de_A_para_B
+    self.verificar("ct_e4_rajada.txt", "CT-E4 – Rajada de 2048 bytes da placa A para a B",
+  File "testes\test_enlace.py", line 124, in verificar
+    self.fail("; ".join(problemas))
+AssertionError: placa B: esperava 2048 bytes e recebeu 0, diferentes a partir do byte 0; os bytes não chegaram em 3,0 s
+
+======================================================================
+FAIL: test_ct_e5_rajadas_nos_dois_sentidos (test_enlace.TestCruzada.test_ct_e5_rajadas_nos_dois_sentidos)
+CT-E5: uma rajada de 2048 bytes em cada sentido, ao mesmo tempo; as duas chegam inteiras.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_enlace.py", line 172, in test_ct_e5_rajadas_nos_dois_sentidos
+    self.verificar("ct_e5_dois_sentidos.txt",
+  File "testes\test_enlace.py", line 124, in verificar
+    self.fail("; ".join(problemas))
+AssertionError: placa B: esperava 2048 bytes e recebeu 0, diferentes a partir do byte 0; placa A: esperava 2048 bytes e recebeu 0, diferentes a partir do byte 0; os bytes não chegaram em 3,0 s
+
+----------------------------------------------------------------------
+Ran 5 tests in 18.775s
+
+FAILED (failures=4, skipped=1)

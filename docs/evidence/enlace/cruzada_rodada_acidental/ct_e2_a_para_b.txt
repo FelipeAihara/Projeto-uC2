@@ -1,0 +1,12 @@
+# CT-E2 – Da placa A para a B
+# 2026-12-07 17:27:59, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: placa B recebeu 28 bytes de 28 esperados (iguais); placa A recebeu 0 bytes de 0 esperados (iguais); tudo chegou em 24 ms
+
+[   0.211 s] PC -> placa A: "<reset de hardware pelo pyocd>"
+[   1.356 s] PC: "<pyocd terminou o reset>"
+[   1.356 s] placa A -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\nponte: pronta\r\n"
+[   1.573 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   2.513 s] PC: "<pyocd terminou o reset>"
+[   2.513 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\nponte: pronta\r\n"
+[   2.849 s] PC -> placa A: "CT-E2: da placa A para a B\r\n"
+[   2.873 s] placa B -> PC: "CT-E2: da placa A para a B\r\n"
