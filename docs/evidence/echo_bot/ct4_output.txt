@@ -1,7 +1,20 @@
 # CT4 – Terminadores de linha
-# 2026-12-07 17:46:19, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
-# Resultado: FALHOU
+# 2026-12-07 17:50:28, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: PASSOU (três ecos, nenhum vazio)
 
-[   0.233 s] PC -> placa B: "<reset de hardware pelo pyocd>"
-[   1.067 s] PC: "<pyocd terminou o reset>"
-[   4.079 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\necho_bot: esqueleto, ainda sem eco\r\n"
+[   0.235 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.236 s] PC: "<pyocd terminou o reset>"
+[   1.236 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   1.236 s] PC -> placa A: "abc\r"
+[   1.236 s] PC -> placa A: "def\n"
+[   1.236 s] PC -> placa A: "ghi\r\n"
+[   1.237 s] placa A -> PC: "E"
+[   1.238 s] placa A -> PC: "cho"
+[   1.238 s] placa A -> PC: ":"
+[   1.239 s] placa A -> PC: " abc\r\nEcho:"
+[   1.239 s] placa A -> PC: " "
+[   1.239 s] placa A -> PC: "d"
+[   1.240 s] placa A -> PC: "ef\r\nEcho:"
+[   1.240 s] placa A -> PC: " "
+[   1.241 s] placa A -> PC: "ghi\r\n"
+[   1.756 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"

@@ -238,6 +238,29 @@ As evidências ficam em `docs/evidence/echo_bot/`: a saída de cada fase (`tdd_v
 | Fase | Firmware | Resultado | Evidência |
 |---|---|---|---|
 | Vermelha (07/12) | Esqueleto do echo bot na placa B e ponte na A, conferidos na flash | **Os nove casos falharam, como esperado.** A ponte da A avisou `ponte: pronta`, e a B deu boot (o console dela mostrou `echo_bot: esqueleto, ainda sem eco`), mas nenhuma saudação chegou pela ponte. | [tdd_vermelho.txt](docs/evidence/echo_bot/tdd_vermelho.txt) |
+| Verde (07/12) | Echo bot na placa B e ponte na A, conferidos na flash | **Os nove casos passaram.** CT1: eco em 3,7 ms, ida e volta pelo fio. CT3: 31 caracteres ecoados e o aviso dos 19 descartados. CT5: 15 de 15, na ordem. CT6: 27 ecoadas e 13 perdidas, avisadas em cinco avisos (1, 4, 3, 4 e 1), somando 40. CT7: saudação 1,12 s depois do início do reset, dos quais cerca de 1 s é o pyocd. CT8: o console da B só mostrou o boot. CT9: o verde acendeu 3 vezes, 100 ms cada, e o vermelho acendeu 6 ms depois de a linha longa sair do PC e ficou aceso. | [tdd_verde.txt](docs/evidence/echo_bot/tdd_verde.txt), [ct1](docs/evidence/echo_bot/ct1_output.txt), [ct2](docs/evidence/echo_bot/ct2_output.txt), [ct3](docs/evidence/echo_bot/ct3_output.txt), [ct4](docs/evidence/echo_bot/ct4_output.txt), [ct5](docs/evidence/echo_bot/ct5_output.txt), [ct6](docs/evidence/echo_bot/ct6_output.txt), [ct7](docs/evidence/echo_bot/ct7_output.txt), [ct8](docs/evidence/echo_bot/ct8_output.txt), [ct9](docs/evidence/echo_bot/ct9_output.txt), [ct9_leds](docs/evidence/echo_bot/ct9_leds.txt) |
+
+Trechos da fase verde, como chegaram à porta da placa A:
+
+```
+PC -> A:  Hello World!\r
+A -> PC:  Echo: Hello World!                                  (3,7 ms depois)
+
+PC -> A:  ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWX\r   (50 caracteres)
+A -> PC:  Echo: ABCDEFGHIJKLMNOPQRSTUVWXYZABCDE
+A -> PC:  Aviso: linha truncada, 19 caracteres descartados
+```
+
+E os pinos dos LEDs da placa B no CT9, lidos pelo pyocd:
+
+```
+[   1.547 s] verde=aceso   vermelho=apagado     eco de "pisca 0"
+[   1.649 s] verde=apagado vermelho=apagado
+[   1.859 s] verde=aceso   vermelho=apagado     eco de "pisca 1"
+[   2.163 s] verde=aceso   vermelho=apagado     eco de "pisca 2"
+[   2.485 s] verde=apagado vermelho=aceso       a linha de 50 caracteres saiu do PC em 2,479 s
+[   2.489 s] verde=aceso   vermelho=aceso       eco da linha truncada
+```
 
 ## 3.5 Diagramas de Sequência D2
 
