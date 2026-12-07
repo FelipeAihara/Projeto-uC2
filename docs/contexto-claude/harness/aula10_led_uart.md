@@ -12,7 +12,7 @@
 
 **Passo 2 do plano: enlace UART1 e ponte** (plano completo em "Duas placas (07/12)"; seção 2.4 do README).
 
-1. **Casar A e B com as etiquetas do usuário.** A atribuição seguiu a ordem das sondas, e o LED amarelo que identificava a A sumiu com a gravação. Jeito simples: o usuário tira o USB da placa marcada A, e `placas_no_usb()` mostra qual série sumiu. Se estiver trocado, trocar as etiquetas, o que é mais simples que trocar as séries em `testes/uart_teste.py`.
+1. ~~Casar A e B com as etiquetas do usuário.~~ **Feito em 07/12:** o usuário tirou o USB da placa marcada A, e a série que sumiu foi a `…0028…`, a A do código. Etiquetas e código batem.
 2. Material: 4 fios jumper, 3 para ligar A e B e 1 para o loopback.
 3. **Testes antes do código:** `testes/test_enlace.py` com o CT-E1 (loopback, com um jumper entre J2-18 e J2-20 na placa A), o CT-E2 (A → B), o CT-E3 (B → A) e o CT-E4 (rajada de 2 KB). Commit.
 4. Fase vermelha contra um esqueleto da ponte. Commit com `tdd_vermelho.txt`; antes, encurtar os caminhos locais dos tracebacks.
