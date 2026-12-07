@@ -1,0 +1,32 @@
+# Teste elétrico da montagem cruzada (2026-12-07 16:57:11)
+# Com o bit SBK da UART1 de uma placa ligado, o TX dela (PTE0) fica em 0. O PTE1 da outra
+# placa tem de ir a 0 junto, e o da própria placa ficar em 1 (pull-up). Níveis lidos no
+# GPIOE_PDIR das duas placas pelo pyocd, sem pará-las.
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Depois de o usuário refazer o fio do PTE0 da B ao PTE1 da A (2026-12-07 17:01:20)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
+
+## Com a placa B trocada por outra (série 0200000025354E45...) (2026-12-07 17:06:35)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=1  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=0  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: NÃO
