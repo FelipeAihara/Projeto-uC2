@@ -161,6 +161,7 @@ python -m unittest discover -s testes -p "test_enlace.py" -v
 | Montagem | Fase | Firmware | Resultado | Evidência |
 |---|---|---|---|---|
 | `loopback` | Vermelha (07/12) | Esqueleto da ponte na placa A | **CT-E1 falhou, como esperado.** A placa A reiniciou e avisou `ponte: pronta`, mas nenhum dos 28 bytes voltou em 0,5 s: o esqueleto não repassa nada. | [tdd_vermelho_loopback.txt](docs/evidence/enlace/tdd_vermelho_loopback.txt) |
+| `loopback` | Verde, tentativa 1 (07/12) | Ponte na placa A | **CT-E1 falhou, por causa da montagem e não do código.** Lidos na memória da placa pelo pyocd, sem pará-la: a ponte recebeu os 28 bytes do PC e os transmitiu pela UART1, mas a UART1 não recebeu nada. Com o TX forçado em 0 (bit SBK), o PTE0 foi a 0 e o PTE1 ficou em 1: o jumper não ligava os dois pinos. | [tdd_verde_loopback_tentativa1.txt](docs/evidence/enlace/tdd_verde_loopback_tentativa1.txt), [ct_e1_loopback_verde_tentativa1.txt](docs/evidence/enlace/ct_e1_loopback_verde_tentativa1.txt), [diagnostico_jumper.txt](docs/evidence/enlace/diagnostico_jumper.txt) |
 
 ---
 
