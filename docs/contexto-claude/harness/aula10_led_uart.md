@@ -24,11 +24,12 @@ Feito em 07/12:
 
 - **CT0 tentativa 3 (vermelho):** o reset pelo LinkServer (`probe <série> wiretimedreset 50`) roda sem erro e **não reinicia a placa** com este DAPLink. A placa A, com o servo_tracker imprimindo a cada 0,25 s, continuou imprimindo. Evidência em `docs/evidence/ct0/tentativa3_linkserver/`. Fora da suíte, `python -m pyocd reset -u <série> -t kl25z -m hw` reiniciou as duas placas. A A mostrou o banner e o cabeçalho do servo_tracker. A B imprimiu `[A] echo_bot pronto`, de um firmware antigo sem banner, talvez de um colega.
 
+- O `uart_teste.py` reseta pelo pyocd (`-m hw`). Conferido uma vez na placa A: o banner veio logo depois do reset.
+
 Falta:
 
-1. Trocar o reset do `uart_teste.py` pelo do pyocd (`-m hw`) e commitar.
-2. **Gravar o esqueleto nas duas, com a autorização do usuário.** Em 07/12, o modo automático do Claude Code bloqueou o `west flash`. A gravação apaga o firmware do servo_tracker da placa A (para voltar, basta regravá-lo pelo projeto servo_tracker) e o echo_bot antigo da B. Comando: `west flash -d build --probe <série>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
-3. Rodar o CT0 (tentativa 4), salvar a evidência em `docs/evidence/ct0/`, acrescentar a tentativa 4 na seção 2.2 do README e commitar.
+1. **Gravar o esqueleto nas duas, com a autorização do usuário.** Em 07/12, o modo automático do Claude Code bloqueou o `west flash`. A gravação apaga o firmware do servo_tracker da placa A (para voltar, basta regravá-lo pelo projeto servo_tracker) e o echo_bot antigo da B. Comando: `west flash -d build --probe <série>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
+2. Rodar o CT0 (tentativa 4), salvar a evidência em `docs/evidence/ct0/`, acrescentar a tentativa 4 na seção 2.2 do README e commitar.
 
 ## O que o enunciado pede
 

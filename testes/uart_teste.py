@@ -12,16 +12,17 @@ as placas desta bancada. A COM não identifica a placa: o número muda de um
 computador para outro e com a ordem em que as placas entram no USB. Só um
 programa por vez pode abrir uma porta: feche o Serial Monitor antes de testar.
 
-O reset usa o pino de reset da placa, acionado pela sonda da própria placa
-com o LinkServer (`probe <série> wiretimedreset`). Com a sonda escolhida pela
-série, só a placa pedida reseta (CT0c). O break na serial, testado primeiro,
-não reseta esta placa (CT0). O caminho do LinkServer vem de LINKSERVER, ou do
-mais novo em C:/NXP.
+O reset é o de hardware do pyocd (`pyocd reset -m hw`), pela sonda da própria
+placa, escolhida pelo número de série: só a placa pedida reseta (CT0c). O
+pyocd vem no Python do MCUXpresso, o mesmo que roda os testes. Dois outros
+jeitos não reiniciam esta placa (CT0): o break na serial (tentativa 1) e o
+`wiretimedreset` do LinkServer, que roda sem erro, mas não reinicia a placa
+com o DAPLink (tentativas 2 e 3).
 """
-import glob
 import os
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -40,15 +41,6 @@ SERIES = {
     "B": os.environ.get("SERIE_PLACA_B", "0200000026284E450005900666A4001CCCA1000097969900"),
 }
 VID_PID_DAPLINK = (0x0D28, 0x0204)
-
-
-def _linkserver() -> str:
-    if os.environ.get("LINKSERVER"):
-        return os.environ["LINKSERVER"]
-    candidatos = sorted(glob.glob("C:/NXP/LinkServer_*/LinkServer.exe"))
-    if not candidatos:
-        raise RuntimeError("LinkServer não encontrado: defina LINKSERVER")
-    return candidatos[-1]
 
 
 def placas_no_usb() -> dict:
@@ -128,25 +120,25 @@ class Conversa:
         self.recebido.clear()
 
     def resetar(self, espera: float = 2.0):
-        """Reseta a placa pelo pino de reset, com a sonda dela (LinkServer).
+        """Reseta a placa pelo reset de hardware do pyocd, com a sonda dela.
 
         Antes, lê e esquece o que já estava na porta, para um boot antigo não
         passar por um novo. A sonda é escolhida pelo número de série, então só
-        esta placa reseta. O que a placa imprimir enquanto o LinkServer roda
-        fica no buffer da porta e é lido depois, então o boot não se perde.
+        esta placa reseta. O que a placa imprimir enquanto o pyocd roda fica
+        no buffer da porta e é lido depois, então o boot não se perde.
         """
         self.ouvir(0.2)
         self.limpar()
         self.registro.append((self.agora(), f"PC -> placa {self.placa}",
-                              b"<reset pelo pino de reset>"))
-        r = subprocess.run([_linkserver(), "probe", self.serie.lower(),
-                            "wiretimedreset", "50"],
-                           capture_output=True, text=True, timeout=30)
+                              b"<reset de hardware pelo pyocd>"))
+        r = subprocess.run([sys.executable, "-m", "pyocd", "reset",
+                            "-u", self.serie.lower(), "-t", "kl25z", "-m", "hw"],
+                           capture_output=True, text=True, timeout=60)
         if r.returncode != 0:
-            raise RuntimeError(f"o LinkServer não resetou a placa {self.placa} "
+            raise RuntimeError(f"o pyocd não resetou a placa {self.placa} "
                                f"(código {r.returncode}): "
                                f"{(r.stdout + r.stderr).strip()[-300:]}")
-        self.registro.append((self.agora(), "PC", b"<LinkServer terminou o reset>"))
+        self.registro.append((self.agora(), "PC", b"<pyocd terminou o reset>"))
         self.ouvir(espera)
 
     def enviar(self, dados: bytes, pausa_por_byte: float = 0.0):

@@ -62,7 +62,7 @@ Cada etapa segue o ciclo abaixo, e **cada fase é um commit separado**. Assim, o
 5. **Fase verde:** os mesmos testes passam. A saída fica em `tdd_verde.txt`, e a conversa de cada caso com a placa, em `ctN_output.txt` (3.4 e 4.4).
 6. **Diagrama de sequência D2** do que foi implementado (3.5 e 4.5).
 
-**Como os testes rodam:** o PC conduz os testes pela porta serial USB das placas. O módulo `testes/uart_teste.py` acha cada placa, abre a porta serial dela, reseta a placa pelo pino de reset, envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
+**Como os testes rodam:** o PC conduz os testes pela porta serial USB das placas. O módulo `testes/uart_teste.py` acha cada placa, abre a porta serial dela, reseta a placa pela sonda dela (o reset de hardware do pyocd, seção 2.2), envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. Os testes rodam com o Python do MCUXpresso, que já traz o pyserial e o pyocd. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
 
 ```
 python -m unittest discover -s testes -p "test_echo_bot.py" -v
