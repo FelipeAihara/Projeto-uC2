@@ -1,0 +1,28 @@
+20:28:03.189 ttyACM1: *** Booting Zephyr OS build v4.5.0-660-ge08106651fc7 ***
+20:28:03.194 ttyACM1: [PLACA 1] Pronta (destino = placa 2)
+20:28:03.202 ttyACM1: [PLACA 1] [ESTADO] OUVINDO
+20:28:03.212 ttyACM0: *** Booting Zephyr OS build v4.5.0-660-ge08106651fc7 ***
+20:28:03.213 ttyACM0: [PLACA 2] Pronta (destino = placa 1)
+20:28:03.214 ttyACM0: [PLACA 2] [ESTADO] OUVINDO
+20:28:06.020 ttyACM0: Timeout aleatório de 6 ms
+20:28:06.022 ttyACM1: Timeout aleatório de 9 ms
+20:28:06.032 ttyACM0: [PLACA 2] [ESTADO] TRANSMITINDO
+20:28:06.033 ttyACM0: [PLACA 2] [TX] 01 FF 00 00 03 FD
+20:28:06.039 ttyACM0: [PLACA 2] [ESTADO] OUVINDO
+20:28:06.039 ttyACM1: [PLACA 1] Barramento ocupado. Tentando novamente em 20 ms
+                    : [PLACA 1] [OK] TOGGLE -> aceso
+20:28:06.055 ttyACM1: [PLACA 1] [ESTADO] TRANSMITINDO
+20:28:06.058 ttyACM0: [PLACA 2] [OK] TOGGLE -> aceso
+20:28:06.058 ttyACM1: [PLACA 1] [TX] 02 00 FF 00 03 FE
+20:28:06.060 ttyACM1: [PLACA 1] [ESTADO] OUVINDO
+20:28:08.411 ttyACM0: Timeout aleatório de 6 ms
+20:28:08.414 ttyACM1: Timeout aleatório de 9 ms
+20:28:08.420 ttyACM0: [PLACA 2] [ESTADO] TRANSMITINDO
+20:28:08.428 ttyACM0: [PLACA 2] [TX] 01 FF 00 00 03 FD
+20:28:08.429 ttyACM1: [PLACA 1] Barramento ocupado. Tentando novamente em 20 ms
+                    : [PLACA 1] [OK] TOGGLE -> apagado
+20:28:08.430 ttyACM0: [PLACA 2] [ESTADO] OUVINDO
+20:28:08.446 ttyACM1: [PLACA 1] [ESTADO] TRANSMITINDO
+20:28:08.450 ttyACM0: [PLACA 2] [OK] TOGGLE -> apagado
+20:28:08.450 ttyACM1: [PLACA 1] [TX] 02 00 FF 00 03 FE
+20:28:08.451 ttyACM1: [PLACA 1] [ESTADO] OUVINDO
