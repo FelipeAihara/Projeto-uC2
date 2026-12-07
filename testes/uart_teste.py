@@ -4,7 +4,7 @@ Abre a porta serial da FRDM-KL25Z (UART0, pelo DAPLink), reseta a placa,
 envia bytes, espera respostas e grava a conversa como evidência, com o tempo
 e a direção de cada trecho.
 
-A porta vem da variável de ambiente PORTA_PLACA (padrão: COM15). Só um
+A porta vem da variável de ambiente PORTA_PLACA (padrão: COM8). Só um
 programa por vez pode abrir a porta: feche o Serial Monitor antes de testar.
 
 O reset usa o pino de reset da placa, acionado pelo probe com o LinkServer
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import serial
 
-PORTA = os.environ.get("PORTA_PLACA", "COM15")
+PORTA = os.environ.get("PORTA_PLACA", "COM8")
 BAUD = 115200
 RAIZ = Path(__file__).resolve().parent.parent
 EVIDENCIAS = RAIZ / "docs" / "evidence"

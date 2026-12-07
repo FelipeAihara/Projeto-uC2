@@ -2,6 +2,8 @@
 
 Gerado em 06/12/2026 para levar o trabalho de Microcontroladores 2 a outra máquina. Junto com esta branch, `echo-bot-and-async-api`, vem o que normalmente fica fora do git: o contexto do Claude Code (a pasta `!harness` e a memória), um script de captura e um trabalho nunca commitado (o stash).
 
+**Atualização de 07/12/2026:** no computador novo, o repositório fica em `c:\LOQ\Software\MicroControladores\uc2`, e esta pasta, em `docs/contexto-claude/`. A Aula 10 passou a compilar com o west (Zephyr 4.5), num projeto da extensão MCUXpresso. O que os passos 4 a 6 dizem sobre o PlatformIO agora vale só para as branches das outras aulas.
+
 ## O que tem aqui
 
 | Caminho | O que é | Para onde vai na outra máquina |
@@ -21,12 +23,12 @@ Gerado em 06/12/2026 para levar o trabalho de Microcontroladores 2 a outra máqu
    ```
    As outras aulas estão nas outras branches do GitHub: `baremetal`, `threads`, `race-condition`, `acelerometro-serial`, `solution-race-condition` e `semaforo-pedestres-veiculo`.
 
-2. **Contexto da `!harness`:** copie `contexto-claude/harness/` para `!harness/` na raiz. A `!harness` fica fora do git de propósito: atualize a cópia local, e não esta pasta, quando o trabalho avançar.
+2. **Contexto da `!harness`:** copie `docs/contexto-claude/harness/` para `!harness/` na raiz. A `!harness` fica fora do git de propósito: atualize a cópia local, e não esta pasta, quando o trabalho avançar.
 
 3. **Memória do Claude Code:**
    - abra o Claude Code uma vez na pasta do projeto, para a pasta dele ser criada;
-   - copie `contexto-claude/memoria/*` para `~/.claude/projects/<pasta>/memory/`;
-   - `<pasta>` é o caminho do projeto com tudo o que não é letra nem número trocado por `-`. Nesta máquina era `d--KingsPec-PlatformIO-Projects-ucontroladores2-aula1`, que vem de `d:\KingsPec\PlatformIO\Projects\ucontroladores2_aula1`.
+   - copie `docs/contexto-claude/memoria/*` para `~/.claude/projects/<pasta>/memory/`;
+   - `<pasta>` é o caminho do projeto com tudo o que não é letra nem número trocado por `-`. Neste computador é `c--LOQ-Software-MicroControladores-uc2`, que vem de `c:\LOQ\Software\MicroControladores\uc2`.
 
 4. **`platformio.ini`:** copie `platformioini.example` para `platformio.ini`. Se os pacotes do PlatformIO ficarem numa pasta própria, acrescente `core_dir = <pasta>` na seção `[platformio]`. O `.ini` fica fora do git e não muda ao trocar de branch: ao mudar de aula, refaça a partir do `platformioini.example` daquela branch.
 
@@ -41,11 +43,11 @@ Gerado em 06/12/2026 para levar o trabalho de Microcontroladores 2 a outra máqu
 7. **Stash, se quiser recuperar:**
    ```
    git switch threads
-   git apply contexto-claude/stash_threads_preempcao.patch
+   git apply docs/contexto-claude/stash_threads_preempcao.patch
    ```
    O arquivo do patch só existe nesta branch. Copie-o para fora antes de trocar de branch.
 
-8. **Porta serial:** os testes usam a COM15. Em outra máquina o número muda, então defina `PORTA_PLACA`, por exemplo `set PORTA_PLACA=COM7`.
+8. **Porta serial:** os testes usam a COM8, a porta da placa neste computador. Em outro, o número muda: defina `PORTA_PLACA`, por exemplo `$env:PORTA_PLACA = "COM7"` no PowerShell.
 
 ## Como retomar com o Claude Code
 
@@ -71,4 +73,4 @@ A memória restaurada já aponta para esses arquivos e traz as regras de trabalh
 - **A branch local `backup/baremetal-antes-rebase`:** backup de antes de um rebase. A `baremetal` publicada já tem a versão final.
 - **A branch local `acelerometro`:** aponta para o mesmo commit da `race-condition`, que já está no GitHub.
 - **A pasta "Código Gerar Gráfico e Ler Serial":** são os scripts do professor da Aula 5, que já foi concluída. Ficam com ele.
-- **O `platformio.ini` local:** tem caminhos desta máquina. O `platformioini.example` basta.
+- **O `platformio.ini` local:** tem caminhos do computador anterior. O `platformioini.example` basta.

@@ -59,7 +59,7 @@ Cada etapa segue o ciclo abaixo, e **cada fase é um commit separado**. Assim, o
 python -m unittest discover -s testes -p "test_echo_bot.py" -v
 ```
 
-A porta padrão é a COM15. Para outra porta, use a variável de ambiente `PORTA_PLACA`.
+A porta padrão é a COM8. Para outra porta, use a variável de ambiente `PORTA_PLACA`.
 
 ## 2.2 CT0 – Infraestrutura de teste
 

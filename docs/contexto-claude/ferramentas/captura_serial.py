@@ -4,7 +4,7 @@ Usado nas Aulas 5 e 7 para registrar evidências. Na Aula 10, os testes usam
 testes/uart_teste.py, que faz isso e mais.
 
 Uso: python captura_serial.py PORTA SEGUNDOS ARQUIVO_SAIDA
-Exemplo: python captura_serial.py COM15 60 captura.log
+Exemplo: python captura_serial.py COM8 60 captura.log
 
 Dica: para pegar o boot, rode a captura em segundo plano e regrave a placa
 (a gravação reseta a placa).

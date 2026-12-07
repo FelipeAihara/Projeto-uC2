@@ -33,23 +33,29 @@ O Drive não tem pasta "Aula 3".
 
 ## Ambiente (vale para todos os projetos)
 
+Atualizado em 07/12/2026, quando o trabalho passou para outro computador. As portas e os caminhos abaixo são os deste computador. Os registros antigos das aulas e as evidências citam a COM15 e a COM16 do computador anterior.
+
 - **Placa:** FRDM-KL25Z (MKL25Z128VLK4, Cortex-M0+, 48 MHz).
   - LED RGB, ativo em nível baixo: verde PTB19 (`led0`), azul PTD1 (`led1`), vermelho PTB18 (`led2`). **Não há LED amarelo.**
   - Botões no devicetree: `sw0` (PTA16) e `sw1` (PTA17).
   - Acelerômetro MMA8451Q na I2C0, endereço 0x1D.
-- **Zephyr 4.2.0** via PlatformIO (`platform_packages = platformio/framework-zephyr@~3.40200.0`).
-  - **Ambientes por branch:** até a Aula 6, `frdm_kl25z`. Na Aula 7, `mestre`, `escrava` e `placa_unica`. Na Aula 10, `echo_bot` e `async_api`.
+- **Aula 10, desde 07/12/2026: Zephyr 4.5.0 pelo west**, num projeto da extensão MCUXpresso for VS Code (pasta `uc2`, que é o próprio repositório).
+  - **Workspace do west:** `~/zephyrproject`, fora do projeto. Por isso o `ZEPHYR_BASE` precisa apontar para `~/zephyrproject/zephyr`.
+  - **west:** o Smart App Control bloqueia o `west.exe`. Use o Python do MCUXpresso: `~/.mcuxpressotools/.mcux-venv-3.12/Scripts/python.exe -m west`.
+  - **Compiladores:** o west usa o Arm GNU 14.2 de `~/.mcuxpressotools`, configurado no `.west/config` do workspace. Os presets do MCUXpresso usam o Zephyr SDK 1.0.1, em `~/zephyr-sdk-1.0.1`.
+  - **Build e gravação:** etapa 1, `west build -b frdm_kl25z`; etapa 2, `west build -b frdm_kl25z -d build_async_api --extra-conf async_api.conf`. Para gravar, `west flash -d <pasta do build>`.
+- **Aulas 1 a 7 (outras branches): Zephyr 4.2.0 pelo PlatformIO** (`platform_packages = platformio/framework-zephyr@~3.40200.0`). **O PlatformIO não está instalado neste computador.** No anterior, ele ficava em `D:/DevTools/.platformio`.
+  - **Ambientes por branch:** até a Aula 6, `frdm_kl25z`. Na Aula 7, `mestre`, `escrava` e `placa_unica`. Na Aula 10, até 06/12, `echo_bot` e `async_api`.
   - **Compilador:** arm-none-eabi-gcc 9.2.1 desde 30/11/2026. Antes era o 8.2.1, que agora tem o `collect2` bloqueado (ver "Estado do repositório").
-  - **`platformio.ini`:** fica fora do git e não muda ao trocar de branch. Ao trocar, copie o `platformioini.example` da branch e acrescente o `core_dir`.
-- **PlatformIO:** instalado em `D:/DevTools/.platformio` (`core_dir`). O `pio` não está no PATH; usar `D:/DevTools/.platformio/penv/Scripts/pio.exe`.
-- **`platformio.ini`:** está fora do git. O modelo é o `platformioini.example`.
-- **Gravação:** `upload_protocol = custom`, com o `mcuxpresso_tools.py` chamando o LinkServer (`C:\NXP\LinkServer_25.12.83`). `pio run -e <ambiente> -t upload` grava e reseta a placa.
-- **`zephyr_link_fix.py`:** acrescenta `-mcpu=cortex-m0plus -mthumb` ao link. Sem isso, a libgcc em modo ARM faz a placa cair em HardFault no boot, na primeira divisão (configuração do clock).
+  - **`platformio.ini`:** fica fora do git e não muda ao trocar de branch. Ao trocar, copie o `platformioini.example` da branch.
+  - **Gravação:** `upload_protocol = custom`, com o `mcuxpresso_tools.py` chamando o LinkServer mais novo em `C:/NXP`. `pio run -e <ambiente> -t upload` grava e reseta a placa.
+  - **`zephyr_link_fix.py`:** acrescenta `-mcpu=cortex-m0plus -mthumb` ao link. Sem isso, a libgcc em modo ARM faz a placa cair em HardFault no boot, na primeira divisão (configuração do clock).
+- **LinkServer:** `C:\NXP\LinkServer_26.9.130`, fora do PATH. O `west flash` precisa dele no PATH. Os testes da Aula 10 o acham sozinhos em `C:/NXP`.
 - **Serial:**
-  - A placa é a COM15 (DAPLink, VID:PID 0D28:0204), a 115200 bps. As portas COM3, 4, 5, 6, 13 e 14 são Bluetooth.
-  - Na Aula 7: o mestre é a COM15, e a escrava (segunda placa) é a COM16, com o probe `0200000025154e45002e60044659004db521000097969900`. Com as duas no USB, a gravação pelo LinkServer não escolhe a placa: grave com uma placa só no USB.
-  - A placa é compartilhada com o projeto `servo_tracker`, e **só um programa por vez pode abrir a COM15**. Se der "Acesso negado", feche o monitor do outro projeto (por exemplo, o Serial Monitor do VS Code).
-- **Truque de teste:** regravar (`-t upload`) reseta a placa sem tocar nela. É útil quando a placa precisa ficar parada, como na calibração.
+  - A placa é a COM8 (DAPLink, VID:PID 0D28:0204), a 115200 bps. As portas COM4 a COM7 são Bluetooth.
+  - Na Aula 7, a segunda placa (escrava) tem o probe `0200000025154e45002e60044659004db521000097969900`. Com as duas no USB, a gravação pelo LinkServer não escolhe a placa: grave com uma placa só no USB. A porta da escrava neste computador ainda não é conhecida.
+  - A placa é compartilhada com o projeto `servo_tracker`, e **só um programa por vez pode abrir a COM8**. Se der "Acesso negado", feche o monitor do outro projeto (por exemplo, o Serial Monitor do VS Code).
+- **Truque de teste:** regravar a placa (`west flash`, ou `-t upload` no PlatformIO) a reseta sem tocar nela. É útil quando a placa precisa ficar parada, como na calibração.
 
 ## Estado do repositório
 
