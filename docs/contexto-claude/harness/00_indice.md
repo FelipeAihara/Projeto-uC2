@@ -27,7 +27,7 @@ Contexto para retomar o trabalho deste repositório. Há um arquivo por projeto 
 | 5 | Acelerômetro e serial | `acelerometro-serial` | Aula 5 | Testes T0, T1 e T4 a T7 feitos; T2 parcial; T3 pendente | [aula5_acelerometro_serial.md](aula5_acelerometro_serial.md) |
 | 6 | Solução da race condition | `solution-race-condition` | Aula 6 | Concluído | [aula6_solucao_race_condition.md](aula6_solucao_race_condition.md) |
 | 7 | Semáforos de pedestres e veículos | `semaforo-pedestres-veiculo` | Ainda não existe | Etapa 1 testada. Etapa 2 montada, mas **o mestre não recebe o PARADO da escrava**. O próximo passo está no topo do arquivo da aula. | [aula7_semaforo_pedestres_veiculos.md](aula7_semaforo_pedestres_veiculos.md) |
-| 10 | Comunicação UART (echo bot e API assíncrona emulada), com LEDs de evidência | `echo-bot-and-async-api` (antes `led-uart`) | Ainda não existe | Em andamento: preparação e testes do echo bot commitados; CT0 pendente porque a placa sumiu do USB | [aula10_led_uart.md](aula10_led_uart.md) |
+| 10 | Comunicação UART (echo bot e API assíncrona emulada), com LEDs de evidência | `echo-bot-and-async-api` (antes `led-uart`) | Ainda não existe | Em andamento, com duas placas conversando pela UART1 (plano de 07/12). Testes do echo bot commitados; próximo passo: o CT0 com as duas placas | [aula10_led_uart.md](aula10_led_uart.md) |
 
 O Drive não tem pasta "Aula 3".
 

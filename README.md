@@ -8,7 +8,7 @@ Atividade: Comunicação UART
 * Dupla:
 
   * Integrante 1: Bernardo Machado
-  * Integrante 2: — (atividade feita individualmente). A "outra placa" é simulada pelo PC: um script Python conversa com a FRDM-KL25Z pela porta serial USB da própria placa (UART0, via DAPLink, 115200 bps), envia as entradas e confere as saídas.
+  * Integrante 2: — (atividade feita individualmente, com duas placas). Duas FRDM-KL25Z, A e B, conversam entre si pela UART1, ligadas por fios. O PC conduz os testes pela porta serial USB de cada placa (UART0, via DAPLink, 115200 bps): envia as entradas, lê o console das duas e confere as saídas. Até 06/12, o plano era o PC fazer o papel da outra placa (seção 2.3).
 
 * Objetivo: implementar, testar e documentar aplicações de comunicação UART baseadas nos exemplos oficiais “echo_bot” e “async_api”, utilizando desenvolvimento orientado a testes, diagramas de sequência D2 e registro de evidências.
 
@@ -24,15 +24,24 @@ Atividade: Comunicação UART
 
 ```
 README.md
+CMakeLists.txt          # build pelo west
+Kconfig                 # escolha do firmware: echo_bot (padrão), async_api ou ponte
+prj.conf                # configuração comum aos firmwares
+async_api.conf          # liga o firmware da etapa 2
+ponte.conf              # liga o firmware da ponte
+boards/
+  frdm_kl25z.overlay    # UART1 (PTE0/PTE1): o enlace entre as placas
 src/
-  echo_bot.c            # etapa 1
-  async_api.c           # etapa 2
+  echo_bot.c            # etapa 1 (placa B)
+  async_api.c           # etapa 2 (placas A e B)
+  ponte.c               # bancada: liga o PC ao enlace pela placa A
 lib/
   uart_assincrona/      # etapa 2: API assíncrona emulada sobre a UART por interrupção
   led_status/           # LEDs de evidência (verde: entregue; vermelho: perdido)
 testes/
-  uart_teste.py         # o PC no papel da outra placa: envia, espera, registra
+  uart_teste.py         # bancada: acha as placas, reseta, envia, espera, registra
   test_infra.py         # CT0
+  test_enlace.py        # enlace UART1 e ponte
   test_echo_bot.py      # casos da etapa 1
   test_async_api.py     # casos da etapa 2
 
@@ -53,7 +62,7 @@ Cada etapa segue o ciclo abaixo, e **cada fase é um commit separado**. Assim, o
 5. **Fase verde:** os mesmos testes passam. A saída fica em `tdd_verde.txt`, e a conversa de cada caso com a placa, em `ctN_output.txt` (3.4 e 4.4).
 6. **Diagrama de sequência D2** do que foi implementado (3.5 e 4.5).
 
-**Como os testes rodam:** o PC faz o papel da outra placa. O módulo `testes/uart_teste.py` abre a porta serial da placa, reseta a placa, envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
+**Como os testes rodam:** o PC conduz os testes pela porta serial USB das placas. O módulo `testes/uart_teste.py` abre a porta serial da placa, reseta a placa, envia as entradas, espera as respostas e grava a conversa com o tempo de cada trecho. No passo 1 da seção 2.3, ele passa a achar e controlar as duas placas. Para rodar, com o firmware da etapa gravado e o Serial Monitor fechado:
 
 ```
 python -m unittest discover -s testes -p "test_echo_bot.py" -v
@@ -73,6 +82,46 @@ Antes dos casos de cada etapa, o CT0 (`testes/test_infra.py`) confere que o PC c
 O reset pelo pino não depende do firmware, mas exige o LinkServer instalado no PC que roda os testes.
 
 **Diagnóstico em andamento:** desde 06/12, o Smart App Control do Windows bloqueia a gravação pelo LinkServer (`crt_emu_cm_redlink.exe`). Gravando pelo drive DAPLINK, a placa sai do USB logo depois do reset automático, como já tinha acontecido na tentativa 1. O próximo passo é um esqueleto que imprima um sinal de vida a cada segundo, para provar que o firmware roda sem depender de pegar o boot.
+
+## 2.3 Bancada: duas placas conversando
+
+Desde 07/12, a atividade usa duas FRDM-KL25Z de verdade, A e B, no lugar do PC fazendo o papel da outra placa. As placas conversam pela UART1, ligadas por três fios. A UART0 de cada placa continua sendo a porta serial USB do DAPLink: é por ela que o PC lê o console de cada placa e conduz os testes.
+
+```
+PC ──USB── [UART0] Placa A [UART1] ══ 3 fios ══ [UART1] Placa B [UART0] ──USB── PC
+```
+
+| Placa A | | Placa B |
+|---|---|---|
+| J2-18 (PTE0, TX da UART1) | → | J2-20 (PTE1, RX da UART1) |
+| J2-20 (PTE1, RX da UART1) | ← | J2-18 (PTE0, TX da UART1) |
+| J2-14 (GND) | — | J2-14 (GND) |
+
+Os pinos seguem o esquemático da placa. Um dos documentos da NXP troca o J2-18 e o J2-20, então vale conferir na serigrafia antes de ligar.
+
+**Por que a UART1:** a UART0 é a única UART que o Zephyr 4.5 declara para a KL25Z, e os pinos dela (PTA1 e PTA2) já estão ligados ao DAPLink. A UART1 não existe no devicetree da KL25Z: o projeto a declara num overlay (seção 2.4).
+
+**Três firmwares**, escolhidos no Kconfig:
+
+| Firmware | Placa | Papel |
+|---|---|---|
+| `ponte` | A | Repassa os bytes entre o PC (UART0) e o fio (UART1). É o terminal do echo bot e o instrumento dos testes: deixa o PC injetar e observar o que passa no fio. |
+| `echo_bot` | B | Etapa 1 (seção 3). |
+| `async_api` | B, e também A no teste final | Etapa 2 (seção 4). |
+
+Com a ponte, os bytes viajam de verdade de uma placa à outra, e o PC continua controlando as entradas e medindo os tempos. Os casos do echo bot (`testes/test_echo_bot.py`) continuam os mesmos: muda só o caminho pelo qual o PC fala com a placa B.
+
+**Ordem de execução.** Cada passo segue o ciclo da seção 2.1 e entra neste relatório:
+
+1. CT0 com duas placas: o PC acha cada placa pelo número de série, reseta cada uma e lê o boot dela (seção 2.2).
+2. Enlace UART1 e ponte: loopback numa placa, de A para B, de B para A e uma rajada (seção 2.4).
+3. Etapa 1: o echo bot na placa B, conversando com a placa A (seção 3).
+4. Etapa 2: o async API, primeiro na placa B com a ponte na A, e por fim nas duas placas (seção 4).
+5. Conclusões (seção 5).
+
+## 2.4 Enlace UART1 e ponte
+
+A preencher no passo 2 da seção 2.3.
 
 ---
 

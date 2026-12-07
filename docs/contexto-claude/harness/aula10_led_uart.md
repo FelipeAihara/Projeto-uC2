@@ -5,15 +5,18 @@
 | **Branch** | **`echo-bot-and-async-api`: é nela que o trabalho continua** (criada em 06/12/2026 a partir da `led-uart`). A `led-uart` (30/11) ficou parada no passo 1, commit `3a0a2d4`. |
 | **Drive** | Ainda não existe pasta para esta aula |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
-| **Dupla** | Nenhuma: atividade individual. A "outra placa" é o PC, que conversa com a FRDM-KL25Z pela COM8 (UART0 via DAPLink, 115200 bps). |
-| **Situação** | Passo 1 feito. Testes do CT0 e do echo bot commitados (`7fe1b7a`). **CT0 pendente:** a placa sumiu do USB depois da tentativa com o break e não reapareceu, nem depois de reconectada. Em 07/12 o projeto passou para outro computador e para o west (ver "Mudança para o west"). Próximo passo abaixo. |
+| **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
+| **Situação** | 07/12: o plano passou a usar duas placas (aprovado pelo usuário), e o passo 0 está feito: o README e este arquivo descrevem a bancada. **Próximo: passo 1, o CT0 com as duas placas.** Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. O CT0 nunca passou: no computador anterior, nenhum banner chegou em 3 s. |
 
 ## PRÓXIMO PASSO: comece por aqui
 
-1. **Fazer a placa aparecer no USB.** O cabo deve estar no conector **"SDA"**, não no "KL25Z". Confira o LED verde de energia e troque cabo e porta. Se nada aparecer, segure o reset ao conectar: a placa deve virar um drive `BOOTLOADER` ou `MAINTENANCE`, e aí dá para regravar o firmware do DAPLink. **Neste computador, em 07/12, a placa aparece como COM8 e gravou o blinky pelo `west flash`.**
-2. **Rodar o CT0** (`python -m unittest discover -s testes -p "test_infra.py" -v`) com o reset pelo pino. Se passar, atualizar a tabela da seção 2.2 do README (tentativa 2) e commitar com a evidência `docs/evidence/ct0_infraestrutura.txt`.
-3. **Fase vermelha do echo bot:** gravar o esqueleto (`west build -b frdm_kl25z` e `west flash`), rodar `test_echo_bot.py` (todos devem falhar), salvar a saída em `docs/evidence/echo_bot/tdd_vermelho.txt`, escrever as seções 3.1 e 3.2 do README e commitar.
-4. Seguir o plano (passos 4 a 9).
+**Passo 1 do plano: CT0 com duas placas** (plano completo em "Duas placas (07/12)").
+
+1. O usuário liga as duas placas no USB e marca uma como A e a outra como B, ainda sem fios entre elas. O cabo vai no conector **"SDA"**, não no "KL25Z".
+2. Identificar as placas: `LinkServer probes` dá o número de série de cada uma, e `python -m serial.tools.list_ports -v` dá a COM. Nunca identificar uma placa pela COM, porque o número muda.
+3. **Testes antes do código:** estender `testes/uart_teste.py` para duas placas (achar cada uma pelo número de série e resetar com `LinkServer probe <serial> wiretimedreset 50`) e reescrever `testes/test_infra.py` com o CT0a e o CT0b (banner do Zephyr na COM de A e na de B, em até 3 s depois do reset) e o CT0c (resetar A não reseta B). Commit.
+4. Gravar o esqueleto nas duas com `west flash -d build --probe <serial>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
+5. Rodar o CT0, salvar a evidência, acrescentar a tentativa 3 na seção 2.2 do README e commitar.
 
 ## O que o enunciado pede
 
@@ -37,25 +40,36 @@
 - Saíram da branch os arquivos que só serviam ao PlatformIO: `platformioini.example`, a pasta `zephyr/` e os scripts `device_guard_fix.py`, `mcuxpresso_tools.py`, `zephyr_link_fix.py` e `zephyr_overlay_fix.py`. Eles continuam no histórico do git.
 - O west só compila o que estiver listado no `CMakeLists.txt`, diferente do PlatformIO, que pegava a pasta `lib/` sozinho. Quando `lib/led_status` e `lib/uart_assincrona` forem criadas, acrescente-as ali.
 
+## Duas placas (07/12)
+
+O usuário passou a ter duas FRDM-KL25Z e pediu o exercício com as placas conversando entre si, ainda em TDD e com cada passo no relatório. Plano aprovado em 07/12, também na seção 2.3 do README:
+
+- **Enlace:** UART1 em PTE0 (TX, J2-18) e PTE1 (RX, J2-20), com fios cruzados e GND comum (J2-14). Um documento da NXP troca o J2-18 e o J2-20; a NXP e o esquemático confirmam esta versão. A UART0 continua sendo o console de cada placa.
+- **A UART1 não existe no devicetree da KL25Z no Zephyr 4.5.** Um teste de compilação isolado, fora do repositório, confirmou este overlay: `uart1: uart@4006b000`, `compatible = "nxp,kinetis-uart"`, `interrupts = <13 0>` com `interrupt-names = "status"`, `clocks = <&sim KINETIS_SIM_CLOCK(KINETIS_SIM_BUS_CLK, 0x1034, 11)>` e pinctrl `UART1_RX_PTE1` e `UART1_TX_PTE0`. **Sem o nome "status", o driver `uart_mcux` não liga a interrupção, e a recepção falha sem dar erro.** Falta provar no hardware (CT-E1).
+- **Três firmwares no Kconfig:** `ponte` (placa A: repassa bytes entre o PC e o fio; é o terminal do echo bot e o instrumento dos testes), `echo_bot` (placa B) e `async_api` (placa B, e também a A no teste final). No passo 2, a escolha `ETAPA_*` passa a se chamar `FIRMWARE_*`, porque a ponte não é uma etapa.
+- **Gravar e resetar uma placa específica:** `west flash -d <build> --probe <serial>` e `LinkServer probe <serial> wiretimedreset 50`. O runner do LinkServer ignora o `--dev-id` do west.
+- Os casos CT1 a CT7 do echo bot continuam os mesmos. Muda só a bancada: o PC fala pela COM da placa A e reseta a placa B.
+
 ## Método (TDD), escrito também no README, seção 2.1
 
 Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementação, fase verde (`tdd_verde.txt` e `ctN_output.txt`) e diagrama D2. O histórico do git prova a ordem.
 
-## Plano (um commit com push por passo)
+## Plano (um commit com push por fase)
 
 | # | Passo | Situação |
 |---|---|---|
-| 1 | Preparação: branch, infraestrutura, README com o enunciado e o cabeçalho, pastas, esqueletos de `src/echo_bot.c` e `src/async_api.c`, ambientes `echo_bot` e `async_api` | **Feito: commit `3a0a2d4`, no GitHub.** Build com o gcc 9.2.1: Flash 16,9%, RAM 36,9%. |
-| 2 | Infraestrutura de teste: `testes/uart_teste.py` e CT0 (reset e leitura do boot) | **CT0 falhou com o break:** ele não reseta esta placa. O teste levou 33 s, e logo depois a placa sumiu do USB, então o break pode ter derrubado o DAPLink. O reset passou a usar o pino de reset, com `LinkServer probe '#1' wiretimedreset 50`. Falta rodar o CT0 de novo, com a placa reconectada. Não commitado. |
-| 3 | Echo bot: testes antes do código, rodados contra o esqueleto (vermelho) | `testes/test_echo_bot.py` (CT1 a CT7) commitado em `7fe1b7a`, antes de qualquer código. Falta a rodada vermelha. |
-| 4 | Echo bot: implementação (verde) | — |
-| 5 | Echo bot: diagrama D2 | — |
-| 6 | Async: testes antes do código (vermelho) | — |
-| 7 | Async: `lib/uart_assincrona` e porte do exemplo (verde) | — |
-| 8 | Async: diagrama D2 | — |
-| 9 | Conclusões | — |
+| 0 | Replanejamento com duas placas: README (seções 1, 2 e 2.3) e este arquivo | **Feito em 07/12** |
+| 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | Próximo |
+| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A) e CT-E4 (rajada de 2 KB) | — |
+| 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | CT1 a CT7 escritos em `7fe1b7a` |
+| 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | — |
+| 5 | Conclusões | — |
 
-### Casos de teste do echo bot (já em `testes/test_echo_bot.py`)
+Cada passo com teste tem um commit por fase: testes, vermelho, implementação, verde e diagrama D2.
+
+Antes das duas placas: a preparação está no commit `3a0a2d4`, e o CT0 falhou duas vezes no computador anterior (seção 2.2 do README).
+
+### Casos de teste do echo bot (CT1 a CT7 já em `testes/test_echo_bot.py`)
 
 | Caso | Entrada | Esperado |
 |---|---|---|
@@ -66,10 +80,14 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 | CT5 | 15 linhas de uma vez | 15 ecos, em ordem, sem aviso |
 | CT6 | 40 linhas de uma vez | Ecos em ordem, nenhum corrompido, `Aviso: N linhas perdidas`, com ecoadas + perdidas = 40 |
 | CT7 | Reset | Saudação em até 2 s |
+| CT8 | Qualquer linha | O eco sai pelo fio (UART1): o console da placa B não mostra `Echo:` |
+| CT9 | Linhas ecoadas e uma linha perdida | O LED verde pisca a cada eco, e o vermelho acende na perda (verificação manual, com vídeo) |
 
-Os avisos (CT3 e CT6) não existem no exemplo oficial, que descarta em silêncio. Foram acrescentados para a perda aparecer na evidência e no LED vermelho.
+Os avisos (CT3 e CT6) não existem no exemplo oficial, que descarta em silêncio. Foram acrescentados para a perda aparecer na evidência e no LED vermelho. Desde 07/12, o PC fala com a placa B pela ponte na placa A e reseta a placa B.
 
 ### Casos planejados para o async
+
+Com a placa B no async e a A na ponte:
 
 1. A cada 5 s, de 1 a 4 pacotes `Loop N: Packet: i`, em ordem e sem perda, inclusive os que entram na fila por `-EBUSY`.
 2. Com o RX ligado, `Hello` gera `RX_RDY 48 65 6C 6C 6F`; com ele desligado, nada.
@@ -77,6 +95,7 @@ Os avisos (CT3 e CT6) não existem no exemplo oficial, que descarta em silêncio
 4. O RX alterna a cada ciclo.
 5. 40 bytes geram dois `RX_RDY` (32 + 8) com troca de buffer.
 6. Bytes separados por pausas maiores que o timeout geram `RX_RDY` separados.
+7. **As duas placas no async:** cada pacote de uma aparece na outra quando o RX dela estava ligado, e só nesse caso.
 
 ## Problemas encontrados
 
@@ -85,8 +104,12 @@ Os avisos (CT3 e CT6) não existem no exemplo oficial, que descarta em silêncio
 ## Riscos a acompanhar
 
 - **Mesma porta:** na etapa 2, os logs do Zephyr saem na mesma UART0 dos pacotes, e os testes precisam ignorá-los. Desde 07/12, a etapa 1 é compilada sem log.
-- **Capacidade do DAPLink:** a interface USB da placa pode perder bytes em rajadas do PC para a placa (CT5 e CT6). É preciso separar falha do DAPLink de falha do firmware.
+- **Capacidade do DAPLink:** a interface USB da placa pode perder bytes em rajadas do PC para a placa (CT5 e CT6). É preciso separar falha do DAPLink de falha do firmware: o CT-E4 mede a bancada antes.
 - **LED:** o PC não vê o LED, então a evidência do LED é visual (vídeo ou foto).
+- **UART1 sem prova no hardware:** o overlay só foi compilado. O CT-E1 (loopback) é a primeira prova; se falhar, investigar clock e baud rate antes de seguir.
+- **CT0 nunca passou:** se o reset pelo LinkServer falhar aqui também, usar a regravação como reset e registrar no relatório.
+- **Fiação:** TX com TX faz as duas saídas brigarem. Seguir a tabela da seção 2.3 do README e ligar o GND.
+- **COMs mudam de número com duas placas:** os testes acham as placas pelo número de série.
 
 ## Arquivos da branch
 
