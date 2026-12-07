@@ -2,6 +2,7 @@
 
 ## 1. Sincronismo por botão (01-sincronismo/)
 
+- **Arquitetura (como o código funciona):** [arquitetura.md](01-sincronismo/arquitetura.md)
 - **Diagrama de transição de estados:** [diagrama de sequência do sincronismo por botão](diagramas/sincronismo-botao.svg)
 - **Descrição:** sincronismo das duas placas utilizando botões (um para cada placa). 
 - **Pré-condição:** placa com o código contido na pasta 01-sincronismo
@@ -35,6 +36,7 @@
 
 ### 2.2 Colisão com timeout aleatório (02.2-colisao/)
 
+- **Arquitetura (como o código funciona):** [arquitetura.md](02.2-colisao/arquitetura.md)
 - **Descrição:** aplica o conceito de "escutar antes de falar" (CSMA) com uma modificação: introduz um timeout aleatório antes de tentar adquirir o barramento (para evitar o problema de que as duas placas achem que o barramento está livre).
 - **Pré-condição:** placa com o código contido na pasta 02.2-colisao
 - **Etapas:**
@@ -47,6 +49,7 @@
 
 ## 3. Verificação de integridade (03-integridade/)
 
+- **Arquitetura (como o código funciona):** [arquitetura.md](03-integridade/arquitetura.md)
 - **Diagrama de transição de estados:** [diagrama de sequência da verificação de integridade](diagramas/integridade.svg)
 - **Descrição:** testa todas as features anteriores (teste de regressão) e faz a verificação de integridade (por meio de um XOR simples). Para isso, antes de enviar o primeiro pacote, trocarei um bit da mensagem. O resto dos pacotes serão normais.
 - **Pré-condição:** placa com o código contido na pasta 03-integridade
