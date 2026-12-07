@@ -27,7 +27,7 @@ Contexto para retomar o trabalho deste repositório. Há um arquivo por projeto 
 | 5 | Acelerômetro e serial | `acelerometro-serial` | Aula 5 | Testes T0, T1 e T4 a T7 feitos; T2 parcial; T3 pendente | [aula5_acelerometro_serial.md](aula5_acelerometro_serial.md) |
 | 6 | Solução da race condition | `solution-race-condition` | Aula 6 | Concluído | [aula6_solucao_race_condition.md](aula6_solucao_race_condition.md) |
 | 7 | Semáforos de pedestres e veículos | `semaforo-pedestres-veiculo` | Ainda não existe | Etapa 1 testada. Etapa 2 montada, mas **o mestre não recebe o PARADO da escrava**. O próximo passo está no topo do arquivo da aula. | [aula7_semaforo_pedestres_veiculos.md](aula7_semaforo_pedestres_veiculos.md) |
-| 10 | Comunicação UART (echo bot e API assíncrona emulada), com LEDs de evidência | `echo-bot-and-async-api` (antes `led-uart`) | Ainda não existe | Em andamento, com duas placas conversando pela UART1 (plano de 07/12). Testes do echo bot commitados; próximo passo: o CT0 com as duas placas | [aula10_led_uart.md](aula10_led_uart.md) |
+| 10 | Comunicação UART (echo bot e API assíncrona emulada), com LEDs de evidência | `echo-bot-and-async-api` (antes `led-uart`) | Ainda não existe | Em andamento, com duas placas conversando pela UART1 (plano de 07/12). O CT0 com as duas placas passou em 07/12; próximo passo: o enlace UART1 e a ponte | [aula10_led_uart.md](aula10_led_uart.md) |
 
 O Drive não tem pasta "Aula 3".
 
@@ -50,11 +50,11 @@ Atualizado em 07/12/2026, quando o trabalho passou para outro computador. As por
   - **`platformio.ini`:** fica fora do git e não muda ao trocar de branch. Ao trocar, copie o `platformioini.example` da branch.
   - **Gravação:** `upload_protocol = custom`, com o `mcuxpresso_tools.py` chamando o LinkServer mais novo em `C:/NXP`. `pio run -e <ambiente> -t upload` grava e reseta a placa.
   - **`zephyr_link_fix.py`:** acrescenta `-mcpu=cortex-m0plus -mthumb` ao link. Sem isso, a libgcc em modo ARM faz a placa cair em HardFault no boot, na primeira divisão (configuração do clock).
-- **LinkServer:** `C:\NXP\LinkServer_26.9.130`, fora do PATH. O `west flash` precisa dele no PATH. Os testes da Aula 10 o acham sozinhos em `C:/NXP`.
+- **LinkServer:** `C:\NXP\LinkServer_26.9.130`, fora do PATH. O `west flash` precisa dele no PATH. Para resetar uma placa, use o pyocd (`python -m pyocd reset -u <série> -t kl25z -m hw`): o `wiretimedreset` do LinkServer roda sem erro, mas não reinicia a placa com o DAPLink (Aula 10, CT0).
 - **Serial:**
-  - A placa é a COM8 (DAPLink, VID:PID 0D28:0204), a 115200 bps. As portas COM4 a COM7 são Bluetooth.
+  - **Duas placas desde 07/12**, ambas com DAPLink (VID:PID 0D28:0204), a 115200 bps. Ache-as pelo número de série, porque a COM muda. A placa A tem a série `…0028900666A4…` (COM8 neste computador em 07/12) e a B, `…0005900666A4…` (COM9). As séries completas estão em `testes/uart_teste.py`. As portas COM4 a COM7 são Bluetooth.
   - Na Aula 7, a segunda placa (escrava) tem o probe `0200000025154e45002e60044659004db521000097969900`. Com as duas no USB, a gravação pelo LinkServer não escolhe a placa: grave com uma placa só no USB. A porta da escrava neste computador ainda não é conhecida.
-  - A placa é compartilhada com o projeto `servo_tracker`, e **só um programa por vez pode abrir a COM8**. Se der "Acesso negado", feche o monitor do outro projeto (por exemplo, o Serial Monitor do VS Code).
+  - A placa A é compartilhada com o projeto `servo_tracker`: gravar o firmware de um apaga o do outro. **Só um programa por vez pode abrir cada porta.** Se der "Acesso negado", feche o monitor do outro projeto (por exemplo, o Serial Monitor do VS Code).
 - **Truque de teste:** regravar a placa (`west flash`, ou `-t upload` no PlatformIO) a reseta sem tocar nela. É útil quando a placa precisa ficar parada, como na calibração.
 
 ## Estado do repositório

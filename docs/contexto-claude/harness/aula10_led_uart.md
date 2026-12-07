@@ -6,30 +6,30 @@
 | **Drive** | Ainda não existe pasta para esta aula |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
 | **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
-| **Situação** | 07/12: plano com duas placas aprovado e passo 0 feito. **Passo 1 em andamento:** as placas estão identificadas e os testes do CT0 (CT0a, CT0b e CT0c) estão escritos; falta gravar o esqueleto nas duas e rodar. Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. O CT0 nunca passou: no computador anterior, nenhum banner chegou em 3 s. |
+| **Situação** | 07/12: plano com duas placas aprovado, passos 0 e 1 feitos. O CT0 passou na tentativa 4, com o reset pelo pyocd e o esqueleto gravado nas duas placas. **Próximo: passo 2, enlace UART1 e ponte.** Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. |
 
 ## PRÓXIMO PASSO: comece por aqui
 
-**Passo 1 do plano: CT0 com duas placas** (plano completo em "Duas placas (07/12)").
+**Passo 2 do plano: enlace UART1 e ponte** (plano completo em "Duas placas (07/12)"; seção 2.4 do README).
 
-Feito em 07/12:
+1. **Casar A e B com as etiquetas do usuário.** A atribuição seguiu a ordem das sondas, e o LED amarelo que identificava a A sumiu com a gravação. Jeito simples: o usuário tira o USB da placa marcada A, e `placas_no_usb()` mostra qual série sumiu. Se estiver trocado, trocar as etiquetas, o que é mais simples que trocar as séries em `testes/uart_teste.py`.
+2. Material: 4 fios jumper, 3 para ligar A e B e 1 para o loopback.
+3. **Testes antes do código:** `testes/test_enlace.py` com o CT-E1 (loopback, com um jumper entre J2-18 e J2-20 na placa A), o CT-E2 (A → B), o CT-E3 (B → A) e o CT-E4 (rajada de 2 KB). Commit.
+4. Fase vermelha contra um esqueleto da ponte. Commit com `tdd_vermelho.txt`; antes, encurtar os caminhos locais dos tracebacks.
+5. Implementação: `boards/frdm_kl25z.overlay` (UART1, com `interrupt-names = "status"`), a escolha `ETAPA_*` do Kconfig renomeada para `FIRMWARE_*`, `ponte.conf`, um preset no `CMakePresets.json` e `src/ponte.c`. **Cada gravação precisa do OK do usuário.**
+6. Fase verde, evidências, seção 2.4 do README e diagrama D2.
 
-- As duas placas estão no USB, pelo conector **"SDA"**, sem fios entre elas.
-- Identificação pelo `LinkServer probes` e pelo `python -m serial.tools.list_ports -v`:
-  - **A:** série `0200000026284E450028900666A40029CCA1000097969900`, sonda #1, COM8. É a placa do servo_tracker: rodava o firmware dele em modo calibração (motor travado, imprimindo `angulo = ...`).
-  - **B:** série `0200000026284E450005900666A4001CCCA1000097969900`, sonda #2, COM9. Não imprimia nada.
-  - A e B seguem a ordem das sondas. **Falta casar com as etiquetas que o usuário colou nas placas.** Só importa a partir do passo 2, porque a ponte e o loopback vão na A.
-- `LinkServer probe <série> dapinfo` escolhe a sonda pela série (código 0). Uma série inexistente dá "No probes matched" (código −1), então um erro de série falha alto em vez de resetar a placa errada.
-- Testes escritos: `testes/uart_teste.py` acha cada placa pela série e reseta só ela, e `testes/test_infra.py` tem o CT0a, o CT0b e o CT0c.
+## Passo 1: CT0 com duas placas (feito em 07/12)
 
-- **CT0 tentativa 3 (vermelho):** o reset pelo LinkServer (`probe <série> wiretimedreset 50`) roda sem erro e **não reinicia a placa** com este DAPLink. A placa A, com o servo_tracker imprimindo a cada 0,25 s, continuou imprimindo. Evidência em `docs/evidence/ct0/tentativa3_linkserver/`. Fora da suíte, `python -m pyocd reset -u <série> -t kl25z -m hw` reiniciou as duas placas. A A mostrou o banner e o cabeçalho do servo_tracker. A B imprimiu `[A] echo_bot pronto`, de um firmware antigo sem banner, talvez de um colega.
-
-- O `uart_teste.py` reseta pelo pyocd (`-m hw`). Conferido uma vez na placa A: o banner veio logo depois do reset.
-
-Falta:
-
-1. **Gravar o esqueleto nas duas, com a autorização do usuário.** Em 07/12, o modo automático do Claude Code bloqueou o `west flash`. A gravação apaga o firmware do servo_tracker da placa A (para voltar, basta regravá-lo pelo projeto servo_tracker) e o echo_bot antigo da B. Comando: `west flash -d build --probe <série>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
-2. Rodar o CT0 (tentativa 4), salvar a evidência em `docs/evidence/ct0/`, acrescentar a tentativa 4 na seção 2.2 do README e commitar.
+- Placas no USB pelo conector **"SDA"**, sem fios entre elas, identificadas pelo `LinkServer probes` e pelo `python -m serial.tools.list_ports -v`:
+  - **A:** série `0200000026284E450028900666A40029CCA1000097969900`, sonda #1, COM8. É a placa do servo_tracker, que rodava em modo calibração. A gravação do esqueleto apagou esse firmware; para voltar, basta regravá-lo pelo projeto servo_tracker.
+  - **B:** série `0200000026284E450005900666A4001CCCA1000097969900`, sonda #2, COM9. Tinha um echo bot antigo (`[A] echo_bot pronto`, sem banner), talvez de um colega. Também foi apagado.
+- `LinkServer probe <série> dapinfo` escolhe a sonda pela série (código 0). Uma série inexistente dá "No probes matched" (código −1), então um erro de série falha alto em vez de agir na placa errada.
+- Testes: `e5f89e1`. `testes/uart_teste.py` acha cada placa pela série e reseta só ela, e `testes/test_infra.py` tem o CT0a, o CT0b e o CT0c.
+- **Tentativa 3 (vermelho, `838607a`):** o reset pelo LinkServer (`probe <série> wiretimedreset 50`) roda sem erro e **não reinicia a placa** com este DAPLink. A placa A, com o servo_tracker imprimindo a cada 0,25 s, continuou imprimindo. Evidência em `docs/evidence/ct0/tentativa3_linkserver/`.
+- **Reset pelo pyocd (`e19cca3`):** `python -m pyocd reset -u <série> -t kl25z -m hw`, que reiniciou as duas placas num diagnóstico fora da suíte.
+- **Gravação:** o modo automático do Claude Code bloqueou o `west flash` até o usuário dizer "pode gravar". `west flash -d build --probe <série>` gravou cada placa pela sonda certa. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
+- **Tentativa 4 (verde):** CT0a, CT0b e CT0c passaram. O boot de cada placa mostrou o banner e `echo_bot: esqueleto, ainda sem eco`. O boot acontece enquanto o pyocd ainda roda (cerca de 1 s), então o banner já está na porta quando o comando termina. Evidência em `docs/evidence/ct0/`.
 
 ## O que o enunciado pede
 
@@ -72,8 +72,8 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 | # | Passo | Situação |
 |---|---|---|
 | 0 | Replanejamento com duas placas: README (seções 1, 2 e 2.3) e este arquivo | **Feito em 07/12** |
-| 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | Próximo |
-| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A) e CT-E4 (rajada de 2 KB) | — |
+| 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | **Feito em 07/12** (passou na tentativa 4, com o reset pelo pyocd) |
+| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A) e CT-E4 (rajada de 2 KB) | Próximo |
 | 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | CT1 a CT7 escritos em `7fe1b7a` |
 | 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | — |
 | 5 | Conclusões | — |
@@ -120,7 +120,7 @@ Com a placa B no async e a A na ponte:
 - **Capacidade do DAPLink:** a interface USB da placa pode perder bytes em rajadas do PC para a placa (CT5 e CT6). É preciso separar falha do DAPLink de falha do firmware: o CT-E4 mede a bancada antes.
 - **LED:** o PC não vê o LED, então a evidência do LED é visual (vídeo ou foto).
 - **UART1 sem prova no hardware:** o overlay só foi compilado. O CT-E1 (loopback) é a primeira prova; se falhar, investigar clock e baud rate antes de seguir.
-- **CT0 nunca passou:** o reset pelo LinkServer não funciona com o DAPLink (tentativa 3). O do pyocd funcionou no diagnóstico; se falhar na suíte, usar a regravação como reset e registrar no relatório.
+- **Reset:** só o do pyocd funciona com o DAPLink (CT0, tentativas 3 e 4). O pyocd segura a sonda por cerca de 1 s; se um caso precisar medir o tempo de boot, contar do início do comando, não do fim.
 - **Fiação:** TX com TX faz as duas saídas brigarem. Seguir a tabela da seção 2.3 do README e ligar o GND.
 - **COMs mudam de número com duas placas:** os testes acham as placas pelo número de série.
 
