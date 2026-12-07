@@ -342,9 +342,12 @@ As evidências ficam em `docs/evidence/async_api/`. São a saída de cada fase (
 
 ## 4.5 Diagramas de Sequência D2
 
-Vide material de referência: https://d2lang.com/tour/sequence-diagrams/
+Diagrama do que foi implementado ([código D2](docs/sequence-diagrams/async_api.d2)), com a sintaxe de https://d2lang.com/tour/sequence-diagrams/. Ele mostra:
+- um ciclo com o RX ligado: o envio, a fila do `-EBUSY`, o `UART_TX_DONE` com o LED verde e o pedido do próximo buffer;
+- o CT5, com o buffer cheio, a troca de buffer e o timeout;
+- o ciclo seguinte, com o RX desligado e o `Hello` descartado.
 
-Adicionar arquivos (diagrama completo e o código-base para geração do diagrama) em `docs/sequence-diagrams/`.
+![Async API na placa B, sobre a API assíncrona emulada](docs/sequence-diagrams/async_api.svg)
 
 ---
 

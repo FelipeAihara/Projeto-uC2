@@ -6,11 +6,15 @@
 | **Drive** | Ainda não existe pasta para esta aula |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
 | **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
-| **Situação** | 07/12: plano com duas placas aprovado, passos 0 a 3 feitos. O CT0 passou com o reset pelo pyocd, o enlace UART1 com a ponte passou nos cinco casos (CT-E1 a CT-E5), e o echo bot na placa B passou nos nove casos (CT1 a CT9). **Próximo: passo 4, o async API (etapa 2).** |
+| **Situação** | 07/12: plano com duas placas aprovado, passos 0 a 4 feitos. O CT0 passou com o reset pelo pyocd, o enlace UART1 com a ponte nos cinco casos, o echo bot na placa B nos nove casos, e o async API (com a API assíncrona emulada) nos oito casos, inclusive o CT7 com as duas placas. **Próximo: passo 5, as conclusões (seção 5 do README).** A bancada ficou com a ponte na A e o async na B. |
 
 ## PRÓXIMO PASSO: comece por aqui
 
-**Passo 4 do plano: async API** (seção 4 do README). As placas ficam na montagem cruzada, com a ponte na A.
+**Passo 5 do plano: conclusões** (seção 5 do README): o que deu certo e o que foi mais desafiador, a partir do que está registrado nas seções 2.2, 2.4, 3.4 e 4.4. Pendência: o CT0c (reset seletivo) não foi repetido com as placas novas.
+
+## Passo 4: async API (feito em 07/12)
+
+Seção 4 do README. As placas ficaram na montagem cruzada, com a ponte na A.
 
 1. **Testes antes do código (feito em 07/12):** `testes/test_async_api.py`.
    - **CT1 a CT6 e CT8**, com a B no async e a A na ponte, usam uma gravação só, de quatro ciclos, feita no `setUpClass`. O PC injeta `Hello` com o RX ligado e com ele desligado, 40 bytes, e `A` + 50 ms + `B`.
@@ -27,7 +31,8 @@
 4. **Fase verde com a ponte na A (feito em 07/12):** passou na tentativa 3.
    - **Tentativa 1:** o teste misturava o log de antes do reset, o CT5 tinha o buffer ocupado pelo `Hello`, e o log saía com até 1 s de atraso (`CONFIG_LOG_PROCESS_TRIGGER_THRESHOLD=1` resolveu).
    - **Tentativa 2:** o log do ciclo 0 sai durante o reset pelo pyocd. O CT3 passou a medir a partir do ciclo 1.
-   - Falta o CT7, com o async também na A (`PLACA_A=async`), e o diagrama D2. Depois do CT7, regravar a ponte na A.
+   - **CT7 (feito em 07/12):** a fase vermelha usou `PLACA_A=async` com a ponte ainda na A, e nenhum envio pôde ser conferido. Na fase verde, com o async nas duas placas, 9 envios foram conferidos nos dois sentidos. Depois, a ponte voltou para a A, conferida na flash.
+   - **Diagrama D2:** `docs/sequence-diagrams/async_api.d2` (e `.svg`), na seção 4.5. **Passo 4 feito.**
 
 **Placa A trocada em 07/12, depois do passo 3.** A nova tem a série `0200000027944E450026301565600027D841000097969900` (COM11). Ela veio com o firmware de outro projeto (`[PLACA 1] Pronta (destino = placa 2)`, Zephyr 4.5.0-660), apagado com a autorização do usuário, e recebeu a ponte. Revalidação: os fios cruzados estão ligados nos dois sentidos, e os nove casos do echo bot passaram de novo (`docs/evidence/echo_bot/revalidacao_placa_a_nova/`). A A antiga, `…0028…`, é a placa do servo_tracker.
 
@@ -119,8 +124,8 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 | 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | **Feito em 07/12** (passou na tentativa 4, com o reset pelo pyocd) |
 | 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | **Feito em 07/12** (os cinco casos passaram; diagrama D2 feito) |
 | 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | **Feito em 07/12** (os nove casos passaram; diagrama D2 feito) |
-| 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | Próximo |
-| 5 | Conclusões | — |
+| 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT8) | **Feito em 07/12** (passou na tentativa 3; CT7 nas duas placas; diagrama D2 feito) |
+| 5 | Conclusões | Próximo |
 
 Cada passo com teste tem um commit por fase: testes, vermelho, implementação, verde e diagrama D2.
 
