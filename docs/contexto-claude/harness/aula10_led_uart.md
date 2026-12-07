@@ -6,11 +6,23 @@
 | **Drive** | Ainda não existe pasta para esta aula |
 | **Enunciado** | https://github.com/vthayashi/PSI-Microcontroladores2-Aula10, copiado no `README.md`, que é também o relatório |
 | **Dupla** | Nenhuma: atividade individual, com duas FRDM-KL25Z (A e B) que conversam pela UART1 (PTE0/PTE1). O PC conduz os testes pela COM de cada placa (UART0 via DAPLink, 115200 bps). Até 06/12, o PC fazia o papel da outra placa. |
-| **Situação** | 07/12: plano com duas placas aprovado, passos 0 e 1 feitos. O CT0 passou na tentativa 4, com o reset pelo pyocd e o esqueleto gravado nas duas placas. **Próximo: passo 2, enlace UART1 e ponte.** Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. |
+| **Situação** | 07/12: plano com duas placas aprovado, passos 0, 1 e 2 feitos. O CT0 passou com o reset pelo pyocd, e o enlace UART1 com a ponte passou nos cinco casos (CT-E1 a CT-E5). **Próximo: passo 3, o echo bot na placa B, com a ponte na A.** Os testes do echo bot (CT1 a CT7, `7fe1b7a`) continuam valendo. |
 
 ## PRÓXIMO PASSO: comece por aqui
 
-**Passo 2 do plano: enlace UART1 e ponte** (plano completo em "Duas placas (07/12)"; seção 2.4 do README).
+**Passo 3 do plano: echo bot na placa B, com a ponte na A** (seção 3 do README). As placas ficam na montagem cruzada.
+
+1. **Testes antes do código:** adaptar `testes/test_echo_bot.py` à bancada. O PC fala pela COM da A, que já roda a ponte, e reseta a B. Acrescentar o CT8 (o eco sai pelo fio: o console da B não mostra `Echo:`) e o CT9 (LEDs, verificação manual com vídeo). Commit.
+2. Gravar na B o esqueleto do echo bot (`build/`) e rodar a fase vermelha. Commit.
+3. Implementar `src/echo_bot.c` sobre o alias `uart-enlace`, com base em `samples/drivers/uart/echo_bot` do Zephyr 4.5, e `lib/led_status`, que precisa ser acrescentada no `CMakeLists.txt`. Commit.
+4. Gravar na B, rodar a fase verde e salvar as evidências em `docs/evidence/echo_bot/`. Preencher a seção 3 do README e fazer o diagrama D2 (PC → A → B → A → PC). Commit.
+5. Pendência do passo 2: o CT0c (reset seletivo) não foi repetido com a placa B nova.
+
+Para gravar a B, use `west flash -d <build> --probe 0200000025354e450049400e47d6000c2611000097969900`. Para um build de fonte temporária, acrescente `--no-rebuild`.
+
+## Passo 2: enlace UART1 e ponte (feito em 07/12)
+
+Seção 2.4 do README.
 
 1. ~~Casar A e B com as etiquetas do usuário.~~ **Feito em 07/12:** o usuário tirou o USB da placa marcada A, e a série que sumiu foi a `…0028…`, a A do código. Etiquetas e código batem.
 2. Material: 4 fios jumper, 3 para ligar A e B e 1 para o loopback.
@@ -24,7 +36,7 @@
    - **Fase vermelha:** com o esqueleto de verdade na B, conferido na flash, o CT-E2 ao CT-E5 falharam, com nada atravessando a B.
    - **Fase verde:** com a ponte nas duas placas, conferida na flash, o CT-E2 ao CT-E5 passaram. Linhas em 22 e 45 ms, rajada de 2048 bytes em 192 ms, rajadas nos dois sentidos em 329 ms, sem perda.
    - O CT0 não foi repetido com a B nova. O setUp do enlace reseta a B pelo pyocd e espera o boot dela a cada caso, mas o CT0c (reset seletivo) não foi refeito com ela.
-7. Resultados na seção 2.4 do README e diagrama D2.
+7. **Feito em 07/12:** resultados na seção 2.4 do README e diagrama D2 em `docs/sequence-diagrams/enlace_ponte.d2`, gerado em `.svg`.
 
 Antes de commitar uma saída com falha, encurtar os caminhos locais dos tracebacks.
 
@@ -51,7 +63,7 @@ Antes de commitar uma saída com falha, encurtar os caminhos locais dos tracebac
 
 1. **A Etapa 2 usa uma API assíncrona emulada.** Os drivers de UART da KL25Z no Zephyr 4.2 (`uart_mcux_lpsci` e `uart_mcux`) só declaram `SERIAL_SUPPORT_INTERRUPT`. O `CONFIG_UART_ASYNC_API` exige `SERIAL_SUPPORT_ASYNC`, então o exemplo oficial não compila. A camada `UART_ASYNC_TO_INT_DRIVEN_API` faz o contrário, e só o driver da Nordic a usa. Solução: `lib/uart_assincrona`, com a mesma API e os mesmos eventos (`uart_tx`, `uart_rx_enable`, `uart_rx_buf_rsp`, `UART_TX_DONE`, `UART_RX_RDY`, `UART_RX_BUF_REQUEST`) sobre a UART por interrupção. Vale confirmar com o professor.
 2. **O LED do nome da branch:** o verde (PTB19) pisca a cada dado entregue, e o vermelho (PTB18) acende quando um dado se perde (linha truncada ou fila cheia). A lib planejada é `lib/led_status`.
-3. **Diagramas D2:** instalar a ferramenta com `winget install terrastruct.d2`. Ainda não instalada.
+3. **Diagramas D2:** a ferramenta foi instalada em 07/12 com `winget install --id Terrastruct.D2`, na versão 0.10.1. É um MSI de usuário, sem administrador, e o Smart App Control não a bloqueou. Ela fica no PATH do usuário (`d2 arquivo.d2 arquivo.svg`). Use a sintaxe nova: `shape: sequence-diagram` e grupos de mensagens com `shape: edge-group`; a antiga, `sequence_diagram`, dá aviso de que vai sair no D2 1.0.
 4. **Base da branch:** `main` (que só tem o LICENSE e o README) mais a infraestrutura de build.
 5. **O usuário exige desenvolvimento orientado a testes, com cada etapa compondo o relatório.**
 
@@ -82,8 +94,8 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 |---|---|---|
 | 0 | Replanejamento com duas placas: README (seções 1, 2 e 2.3) e este arquivo | **Feito em 07/12** |
 | 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | **Feito em 07/12** (passou na tentativa 4, com o reset pelo pyocd) |
-| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | Os cinco casos passaram em 07/12; falta o diagrama D2 |
-| 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | CT1 a CT7 escritos em `7fe1b7a` |
+| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | **Feito em 07/12** (os cinco casos passaram; diagrama D2 feito) |
+| 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | Próximo; CT1 a CT7 escritos em `7fe1b7a` |
 | 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | — |
 | 5 | Conclusões | — |
 

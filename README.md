@@ -169,6 +169,10 @@ python -m unittest discover -s testes -p "test_enlace.py" -v
 
 **Conferência da fiação.** Antes de cada montagem, o PC confere os fios eletricamente. Ele põe em 0 o TX de uma placa (bit SBK da UART1, escrito pelo pyocd) e lê o nível dos pinos das duas placas no `GPIOE_PDIR`. Na montagem cruzada, as primeiras medições acusaram o fio da B para a A sem ligação. Por causa disso, a fiação foi refeita, a placa B foi trocada e os fios foram invertidos. O erro era do método: o pyocd só executa uma escrita na leitura seguinte da mesma placa, e o pino da A era lido antes de o TX da B chegar a 0. Com cada escrita lida de volta antes da medição, os dois sentidos apareceram ligados ([diagnostico_fios_cruzados.txt](docs/evidence/enlace/diagnostico_fios_cruzados.txt)).
 
+**Diagrama de sequência** do que foi implementado ([código D2](docs/sequence-diagrams/enlace_ponte.d2)):
+
+![Enlace UART1 e ponte: CT-E2 a CT-E5](docs/sequence-diagrams/enlace_ponte.svg)
+
 ---
 
 # 3. Etapa 1 – Echo Bot (UART Polling/Interrupt)
