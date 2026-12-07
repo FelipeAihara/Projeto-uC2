@@ -82,6 +82,28 @@ def pacotes(linhas):
     return achados
 
 
+def depois_do_boot(linhas):
+    """As linhas depois do último banner de boot.
+
+    O PC abre a porta antes de resetar a placa, e o que a execução anterior
+    imprimiu nesse meio-tempo não pode entrar na conta (verde, tentativa 1).
+    """
+    inicio = 0
+    for i, (_, linha) in enumerate(linhas):
+        if "*** Booting Zephyr OS" in linha:
+            inicio = i + 1
+    return linhas[inicio:]
+
+
+def a_partir_do_ciclo_0(achados):
+    """Os pacotes a partir do último 'Loop 0: Packet: 0': os de antes são da execução anterior."""
+    inicio = 0
+    for i, (_, ciclo, pacote) in enumerate(achados):
+        if ciclo == 0 and pacote == 0:
+            inicio = i
+    return achados[inicio:]
+
+
 def rx_ligado_em(rx, t, margem=0.3):
     """Estado do RX no instante t pelo último 'RX is now' antes dele.
 
@@ -163,14 +185,16 @@ class TestAsyncComPonte(unittest.TestCase):
             def texto_b():
                 return b.recebido.decode("latin-1")
 
+            # O CT5 vai primeiro, com o buffer ainda vazio: na tentativa 1, o
+            # Hello ocupava 5 bytes do buffer, e os 40 bytes saíram em 27 + 13.
             cls.t_hello_ligado = cls.t_ct5 = cls.t_ct6 = cls.t_hello_desligado = None
             if gravacao.ouvir_ate(lambda: "RX is now enabled" in texto_b(), 8.0):
                 gravacao.ouvir(1.0)
-                cls.t_hello_ligado = a.agora()
-                a.enviar(b"Hello")
-                gravacao.ouvir(1.0)
                 cls.t_ct5 = a.agora()
                 a.enviar(DADOS_CT5)
+                gravacao.ouvir(1.0)
+                cls.t_hello_ligado = a.agora()
+                a.enviar(b"Hello")
                 gravacao.ouvir(1.0)
                 cls.t_ct6 = a.agora()
                 a.enviar(b"A")
@@ -194,8 +218,8 @@ class TestAsyncComPonte(unittest.TestCase):
                              "Etapa 2 – Gravação com o async API na placa B e a ponte na A",
                              [a, b], "porta da A: pacotes da B; console da B: log")
 
-        cls.envios, cls.rx, cls.rx_rdy = analisar_log(linhas_com_tempo(b))
-        cls.pacotes = pacotes(linhas_com_tempo(a))
+        cls.envios, cls.rx, cls.rx_rdy = analisar_log(depois_do_boot(linhas_com_tempo(b)))
+        cls.pacotes = a_partir_do_ciclo_0(pacotes(linhas_com_tempo(a)))
 
     @classmethod
     def tearDownClass(cls):
@@ -328,7 +352,8 @@ class TestAsyncNasDuasPlacas(unittest.TestCase):
             salvar_conversas(PASTA / "gravacao_duas_placas.txt",
                              "Etapa 2 – Gravação com o async API nas duas placas",
                              [a, b], "console da A e console da B")
-        cls.log = {p: analisar_log(linhas_com_tempo(c)) for p, c in (("A", a), ("B", b))}
+        cls.log = {p: analisar_log(depois_do_boot(linhas_com_tempo(c)))
+                   for p, c in (("A", a), ("B", b))}
 
     def test_ct7_pacotes_so_com_rx_ligado(self):
         """CT7: os pacotes de uma placa aparecem na outra se, e só se, o RX dela estava ligado."""

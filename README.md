@@ -297,7 +297,7 @@ Os casos estão em `testes/test_async_api.py`. Os casos CT1 a CT6 e o CT8 usam u
 | CT2 – Recepção | idem | Manda `Hello` num ciclo com o RX ligado e num com ele desligado | Com o RX ligado, um `RX_RDY` com `48 65 6c 6c 6f`; com ele desligado, nada | Bytes exatos, e nenhum `RX_RDY` no ciclo desligado |
 | CT3 – Período de 5 s | idem | Mede o tempo entre os `Sending` | 5 s | Cada intervalo entre 4,95 e 5,05 s (1%) |
 | CT4 – Alternância do RX | idem | Lê os `RX is now ...` | Ligado, desligado, ligado, desligado | Alterna a cada ciclo, começando ligado |
-| CT5 – Troca de buffer | idem | Manda 40 bytes de uma vez, com o RX ligado | Dois `RX_RDY`: 32 bytes (buffer cheio) e 8 (timeout) | Tamanhos 32 e 8, com os 40 bytes na ordem |
+| CT5 – Troca de buffer | idem | Manda 40 bytes de uma vez, logo depois de o RX ligar, com o buffer vazio | Dois `RX_RDY`: 32 bytes (buffer cheio) e 8 (timeout) | Tamanhos 32 e 8, com os 40 bytes na ordem |
 | CT6 – Timeout | idem | Manda `A`, espera 50 ms e manda `B`, com o RX ligado | Dois `RX_RDY` separados: `41` e `42` | Dois eventos, de um byte cada |
 | CT7 – As duas placas | A e B no async | Reseta a A, e a B 2,5 s depois; ouve os dois consoles por três ciclos | Os pacotes de uma placa aparecem nos `RX_RDY` da outra quando o RX dela estava ligado no envio | Todos os pacotes enviados com o RX da outra ligado aparecem, e nenhum enviado com ele desligado |
 | CT8 – LED verde | B no async, A na ponte | Lê o pino do verde da B (PTB19) pelo pyocd durante a gravação | O verde acende a cada ciclo, com os pacotes | Aceso a menos de 300 ms de cada `Sending`, e apagado no meio do ciclo. O log sai depois dos pacotes, pela thread de log, por isso a janela vale antes e depois |
@@ -334,6 +334,7 @@ As evidências ficam em `docs/evidence/async_api/`. São a saída de cada fase (
 | Fase | Firmware | Resultado | Evidência |
 |---|---|---|---|
 | Vermelha (07/12) | Esqueleto do async API na placa B e ponte na A, conferidos na flash | **CT1 a CT6 e CT8 falharam, como esperado.** A B deu boot (o console mostrou `async_api: esqueleto, ainda sem transmissao`), mas não houve log de ciclo nem pacote. O CT7 ficou como *skipped*, porque precisa do async também na A. | [tdd_vermelho.txt](docs/evidence/async_api/tdd_vermelho.txt) |
+| Verde, tentativa 1 (07/12) | Async API na placa B e ponte na A, conferidos na flash | **CT1 passou; CT2 a CT6 e CT8 falharam, por três causas.** (1) O PC registrou o log da execução anterior da B, de antes do reset, e o teste misturou os dois boots: dois "RX ligado" seguidos e um intervalo de 1,467 s. (2) O CT5 deu RX_RDY de 27 e 13 bytes porque o `Hello` do CT2 já ocupava 5 bytes do buffer. A emulação fez o certo; o teste é que precisava do buffer vazio. (3) A thread de log do Zephyr só acorda a cada 1 s ou a cada 10 mensagens, e o `RX_RDY` chegou ao PC depois da janela de 0,9 s. As causas 1 e 2 são do teste; a 3, da configuração do firmware. | [verde_tentativa1/](docs/evidence/async_api/verde_tentativa1/) |
 
 ## 4.5 Diagramas de Sequência D2
 
