@@ -1,0 +1,10 @@
+# CT7 – Saudação depois do reset
+# 2026-12-07 17:46:33, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: FALHOU
+
+[   0.231 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.064 s] PC: "<pyocd terminou o reset>"
+[   4.096 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\necho_bot: esqueleto, ainda sem eco\r\n"
+[   4.330 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   5.201 s] PC: "<pyocd terminou o reset>"
+[   6.113 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\necho_bot: esqueleto, ainda sem eco\r\n"

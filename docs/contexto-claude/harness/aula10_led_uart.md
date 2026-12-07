@@ -13,7 +13,7 @@
 **Passo 3 do plano: echo bot na placa B, com a ponte na A** (seção 3 do README). As placas ficam na montagem cruzada.
 
 1. **Testes antes do código (feito em 07/12):** `testes/test_echo_bot.py` foi adaptado à bancada. O PC fala pela COM da A, que roda a ponte conferida no `setUpClass`, reseta a B e ouve o console dela. Entraram o CT8 (o console da B não mostra `Echo:` nem a saudação) e o CT9, que lê os pinos dos LEDs da B no `GPIOB_PDOR` pelo pyocd: o verde acende pelo menos 3 vezes com 3 ecos, e o vermelho fica apagado até uma linha truncada e aceso depois. O vídeo fica como complemento. Casos e comportamento esperado na seção 3 do README. Decisões dos LEDs: o verde pisca 100 ms por eco, e o vermelho fica aceso até o reset.
-2. Gravar na B o esqueleto do echo bot (`build/`) e rodar a fase vermelha. Commit.
+2. **Fase vermelha (feito em 07/12):** com o esqueleto do echo bot na B e a ponte na A, conferidos na flash, os nove casos falharam por falta de saudação. A B deu boot com o esqueleto.
 3. Implementar `src/echo_bot.c` sobre o alias `uart-enlace`, com base em `samples/drivers/uart/echo_bot` do Zephyr 4.5, e `lib/led_status`, que precisa ser acrescentada no `CMakeLists.txt`. Commit.
 4. Gravar na B, rodar a fase verde e salvar as evidências em `docs/evidence/echo_bot/`. Preencher a seção 3 do README e fazer o diagrama D2 (PC → A → B → A → PC). Commit.
 5. Pendência do passo 2: o CT0c (reset seletivo) não foi repetido com a placa B nova.

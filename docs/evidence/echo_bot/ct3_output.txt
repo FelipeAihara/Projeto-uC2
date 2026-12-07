@@ -1,0 +1,7 @@
+# CT3 – Linha longa
+# 2026-12-07 17:46:14, placa A (série 0200000026284E450028900666A40029CCA1000097969900, COM8), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: FALHOU
+
+[   0.223 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.063 s] PC: "<pyocd terminou o reset>"
+[   4.090 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\necho_bot: esqueleto, ainda sem eco\r\n"

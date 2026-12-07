@@ -226,20 +226,11 @@ python -m unittest discover -s testes -p "test_echo_bot.py" -v
 
 ## 3.4 Evidências de Funcionamento
 
-Salvar evidências em `docs/evidence/echo_bot/`.
+As evidências ficam em `docs/evidence/echo_bot/`: a saída de cada fase (`tdd_vermelho.txt` e `tdd_verde.txt`) e a conversa de cada caso com as duas placas (`ctN_output.txt`).
 
-Exemplo de referência no README:
-
-```
-[Link para o log CT1](docs/evidence/echo_bot/ct1_output.txt)
-```
-
-Adicionar aqui pequenos trechos ilustrativos:
-
-```
-Hello! I'm your echo bot. Tell me something and press enter:
-Echo: Hello World!
-```
+| Fase | Firmware | Resultado | Evidência |
+|---|---|---|---|
+| Vermelha (07/12) | Esqueleto do echo bot na placa B e ponte na A, conferidos na flash | **Os nove casos falharam, como esperado.** A ponte da A avisou `ponte: pronta`, e a B deu boot (o console dela mostrou `echo_bot: esqueleto, ainda sem eco`), mas nenhuma saudação chegou pela ponte. | [tdd_vermelho.txt](docs/evidence/echo_bot/tdd_vermelho.txt) |
 
 ## 3.5 Diagramas de Sequência D2
 
