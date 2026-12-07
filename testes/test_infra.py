@@ -21,8 +21,9 @@ class TestInfraestrutura(unittest.TestCase):
             conversa.ouvir(0.5)
             resultado = "PASSOU" if banner else "FALHOU: nenhum banner em 3 s"
             conversa.salvar(EVIDENCIAS / "ct0_infraestrutura.txt",
-                            "CT0 – Reset pela serial e leitura do boot", resultado)
-            self.assertIsNotNone(banner, "a placa não reiniciou com o break")
+                            "CT0 – Reset e leitura do boot", resultado)
+            self.assertIsNotNone(banner, "nenhum banner do Zephyr depois do reset: "
+                                         "ou o reset não aconteceu, ou o firmware não deu boot")
         finally:
             conversa.fechar()
 

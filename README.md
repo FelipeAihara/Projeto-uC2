@@ -68,9 +68,11 @@ Antes dos casos de cada etapa, o CT0 (`testes/test_infra.py`) confere que o PC c
 | Tentativa | Como o PC reseta a placa | Resultado | Evidência |
 |---|---|---|---|
 | 1 | "Break" na serial, que muitos DAPLink tratam como reset | **Falhou.** Nenhum banner em 3 s. O teste levou 33 s em vez de ~4 s, e logo depois a placa sumiu do USB. | [ct0_tentativa_break.txt](docs/evidence/ct0_tentativa_break.txt) |
-| 2 | Pino de reset da placa, acionado pelo próprio probe: `LinkServer probe '#1' wiretimedreset 50` | Pendente: a placa não reapareceu no USB depois da tentativa 1 | — |
+| 2 | Pino de reset da placa, acionado pelo próprio probe: `LinkServer probe '#1' wiretimedreset 50` | **Falhou (06/12).** O comando roda (código 0, "Reset pin state: 01"), mas nenhum banner chega em 3 s. Ainda não se sabe se o reset não acontece ou se o esqueleto não dá boot: ele nunca foi visto imprimindo. | [ct0_tentativa_pino.txt](docs/evidence/ct0_tentativa_pino.txt) |
 
 O reset pelo pino não depende do firmware, mas exige o LinkServer instalado no PC que roda os testes.
+
+**Diagnóstico em andamento:** desde 06/12, o Smart App Control do Windows bloqueia a gravação pelo LinkServer (`crt_emu_cm_redlink.exe`). Gravando pelo drive DAPLINK, a placa sai do USB logo depois do reset automático, como já tinha acontecido na tentativa 1. O próximo passo é um esqueleto que imprima um sinal de vida a cada segundo, para provar que o firmware roda sem depender de pegar o boot.
 
 ---
 
