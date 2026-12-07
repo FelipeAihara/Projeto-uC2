@@ -289,13 +289,13 @@ Referência: o exemplo oficial `samples/drivers/uart/async_api` do Zephyr 4.5 ([
 
 ## 4.2 Casos de Teste Planejados (TDD)
 
-Os casos estão em `testes/test_async_api.py`. Os casos CT1 a CT6 e o CT8 usam uma gravação só, de quatro ciclos de 5 s. O PC reseta a placa B, ouve as duas portas e manda bytes pela porta da A nos momentos certos. Cada caso confere uma parte da gravação, que fica em `docs/evidence/async_api/`.
+Os casos estão em `testes/test_async_api.py`. Os casos CT1 a CT6 e o CT8 usam uma gravação só, de cinco ciclos de 5 s. O PC reseta a placa B, ouve as duas portas e manda bytes pela porta da A nos momentos certos. Cada caso confere uma parte da gravação, que fica em `docs/evidence/async_api/`.
 
 | Caso | Montagem | O que o PC faz | Esperado | Critério de aceitação |
 |---|---|---|---|---|
 | CT1 – Pacotes a cada ciclo | B no async, A na ponte | Ouve a porta da A e o console da B | Em cada ciclo, os K pacotes anunciados no log (`Sending K packets`, de 1 a 4) chegam pela porta da A | Todos, de `Packet: 0` a `Packet: K-1`, na ordem e sem pacote a mais, inclusive os que esperaram na fila do `-EBUSY` |
 | CT2 – Recepção | idem | Manda `Hello` num ciclo com o RX ligado e num com ele desligado | Com o RX ligado, um `RX_RDY` com `48 65 6c 6c 6f`; com ele desligado, nada | Bytes exatos, e nenhum `RX_RDY` no ciclo desligado |
-| CT3 – Período de 5 s | idem | Mede o tempo entre os `Sending` | 5 s | Cada intervalo entre 4,95 e 5,05 s (1%) |
+| CT3 – Período de 5 s | idem | Mede o tempo de chegada dos `Sending` a partir do ciclo 1; o log do ciclo 0 sai enquanto o pyocd ainda reseta a placa | 5 s | Cada intervalo entre 4,95 e 5,05 s (1%). O resumo registra também os intervalos pelo carimbo do log da placa |
 | CT4 – Alternância do RX | idem | Lê os `RX is now ...` | Ligado, desligado, ligado, desligado | Alterna a cada ciclo, começando ligado |
 | CT5 – Troca de buffer | idem | Manda 40 bytes de uma vez, logo depois de o RX ligar, com o buffer vazio | Dois `RX_RDY`: 32 bytes (buffer cheio) e 8 (timeout) | Tamanhos 32 e 8, com os 40 bytes na ordem |
 | CT6 – Timeout | idem | Manda `A`, espera 50 ms e manda `B`, com o RX ligado | Dois `RX_RDY` separados: `41` e `42` | Dois eventos, de um byte cada |
@@ -335,6 +335,7 @@ As evidências ficam em `docs/evidence/async_api/`. São a saída de cada fase (
 |---|---|---|---|
 | Vermelha (07/12) | Esqueleto do async API na placa B e ponte na A, conferidos na flash | **CT1 a CT6 e CT8 falharam, como esperado.** A B deu boot (o console mostrou `async_api: esqueleto, ainda sem transmissao`), mas não houve log de ciclo nem pacote. O CT7 ficou como *skipped*, porque precisa do async também na A. | [tdd_vermelho.txt](docs/evidence/async_api/tdd_vermelho.txt) |
 | Verde, tentativa 1 (07/12) | Async API na placa B e ponte na A, conferidos na flash | **CT1 passou; CT2 a CT6 e CT8 falharam, por três causas.** (1) O PC registrou o log da execução anterior da B, de antes do reset, e o teste misturou os dois boots: dois "RX ligado" seguidos e um intervalo de 1,467 s. (2) O CT5 deu RX_RDY de 27 e 13 bytes porque o `Hello` do CT2 já ocupava 5 bytes do buffer. A emulação fez o certo; o teste é que precisava do buffer vazio. (3) A thread de log do Zephyr só acorda a cada 1 s ou a cada 10 mensagens, e o `RX_RDY` chegou ao PC depois da janela de 0,9 s. As causas 1 e 2 são do teste; a 3, da configuração do firmware. | [verde_tentativa1/](docs/evidence/async_api/verde_tentativa1/) |
+| Verde, tentativa 2 (07/12) | Idem, com a thread de log acordando a cada mensagem (`CONFIG_LOG_PROCESS_TRIGGER_THRESHOLD=1`) | **CT1, CT2, CT4, CT5, CT6 e CT8 passaram; o CT3 falhou por erro do teste.** Um intervalo deu 4,612 s: o log do ciclo 0 sai enquanto o pyocd ainda reseta a placa, e só é lido depois, 0,39 s atrasado. Os outros intervalos deram 5,00 s no PC, e o carimbo do log da placa marcou 0,000, 5,001, 10,001 e 15,001 s. O CT3 passa a medir a partir do ciclo 1, com cinco ciclos na gravação. | [verde_tentativa2/](docs/evidence/async_api/verde_tentativa2/) |
 
 ## 4.5 Diagramas de Sequência D2
 

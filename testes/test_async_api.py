@@ -5,7 +5,7 @@ fio). Os pacotes que a B envia chegam ao PC pela ponte da placa A, e o log da
 B (Loop N: Sending K packets, RX is now ..., RX_RDY) sai pelo console dela.
 
 CT1 a CT6 e CT8 usam uma gravação só, feita no setUpClass: o PC reseta a B e
-ouve as duas portas por quatro ciclos de 5 s, mandando bytes pela porta da A
+ouve as duas portas por cinco ciclos de 5 s, mandando bytes pela porta da A
 nos momentos certos. Cada caso confere uma parte da gravação. O CT7 precisa do
 async API também na placa A e roda com PLACA_A=async.
 
@@ -24,7 +24,7 @@ from uart_teste import EVIDENCIAS, SERIES, Conversa, salvar_conversas
 
 PLACA_A = os.environ.get("PLACA_A", "ponte")
 PASTA = EVIDENCIAS / "async_api"
-CICLOS = 4
+CICLOS = 5
 GPIOB_PDOR = 0x400FF040
 PINO_VERDE = 19  # PTB19, aceso em nível baixo
 DADOS_CT5 = b"0123456789abcdefghijklmnopqrstuvwxyzABCD"  # 40 bytes
@@ -33,6 +33,19 @@ RE_SENDING = re.compile(r"Loop (\d+): Sending (\d+) packets")
 RE_RX = re.compile(r"RX is now (enabled|disabled)")
 RE_PACOTE = re.compile(r"Loop (\d+): Packet: (\d+)$")
 RE_HEX = re.compile(r"[0-9a-f]{2}")
+RE_CARIMBO = re.compile(r"\[(\d+):(\d+):(\d+)\.(\d+),(\d+)\]")
+
+
+def carimbos_dos_envios(linhas):
+    """Hora da placa, em segundos, de cada 'Sending', pelo carimbo do log."""
+    horas = []
+    for _, linha in linhas:
+        if RE_SENDING.search(linha):
+            m = RE_CARIMBO.search(linha)
+            if m:
+                h, mi, s, ms, us = (int(x) for x in m.groups())
+                horas.append(h * 3600 + mi * 60 + s + ms / 1000 + us / 1e6)
+    return horas
 
 
 def linhas_com_tempo(conversa):
@@ -183,7 +196,10 @@ class TestAsyncComPonte(unittest.TestCase):
             leitor.start()
 
             def texto_b():
-                return b.recebido.decode("latin-1")
+                """O console da B desde o banner do boot novo."""
+                texto = b.recebido.decode("latin-1")
+                inicio = texto.rfind("*** Booting Zephyr OS")
+                return texto[inicio:] if inicio >= 0 else ""
 
             # O CT5 vai primeiro, com o buffer ainda vazio: na tentativa 1, o
             # Hello ocupava 5 bytes do buffer, e os 40 bytes saíram em 27 + 13.
@@ -204,7 +220,7 @@ class TestAsyncComPonte(unittest.TestCase):
                     gravacao.ouvir(1.0)
                     cls.t_hello_desligado = a.agora()
                     a.enviar(b"Hello")
-            gravacao.ouvir_ate(lambda: len(RE_SENDING.findall(texto_b())) >= CICLOS, 16.0)
+            gravacao.ouvir_ate(lambda: len(RE_SENDING.findall(texto_b())) >= CICLOS, 26.0)
             gravacao.ouvir(1.0)
         finally:
             parar.set()
@@ -218,7 +234,8 @@ class TestAsyncComPonte(unittest.TestCase):
                              "Etapa 2 – Gravação com o async API na placa B e a ponte na A",
                              [a, b], "porta da A: pacotes da B; console da B: log")
 
-        cls.envios, cls.rx, cls.rx_rdy = analisar_log(depois_do_boot(linhas_com_tempo(b)))
+        cls.linhas_b = depois_do_boot(linhas_com_tempo(b))
+        cls.envios, cls.rx, cls.rx_rdy = analisar_log(cls.linhas_b)
         cls.pacotes = a_partir_do_ciclo_0(pacotes(linhas_com_tempo(a)))
 
     @classmethod
@@ -261,13 +278,23 @@ class TestAsyncComPonte(unittest.TestCase):
         self.resumo.append("CT2: RX ligado -> RX_RDY 48 65 6c 6c 6f; RX desligado -> nenhum RX_RDY")
 
     def test_ct3_periodo_de_5_s(self):
-        """CT3: o intervalo entre os ciclos fica entre 4,95 e 5,05 s."""
+        """CT3: o intervalo entre os ciclos fica entre 4,95 e 5,05 s, medido no PC a partir do ciclo 1."""
         self._exigir_ciclos()
-        tempos = [t for t, _, _ in self.envios]
+        # O log do ciclo 0 sai enquanto o pyocd ainda reseta a placa e só é
+        # lido depois: a hora de chegada dele não é a hora do envio (verde,
+        # tentativa 2). Os intervalos contam a partir do ciclo 1.
+        tempos = [t for t, ciclo, _ in self.envios if ciclo >= 1]
         intervalos = [b - a for a, b in zip(tempos, tempos[1:])]
+        self.assertGreaterEqual(len(intervalos), 3,
+                                f"só {len(intervalos)} intervalo(s) a partir do ciclo 1")
         for intervalo in intervalos:
             self.assertTrue(4.95 <= intervalo <= 5.05, f"intervalo de {intervalo:.3f} s")
-        self.resumo.append("CT3: intervalos " + ", ".join(_segundos(i) for i in intervalos))
+        horas = carimbos_dos_envios(self.linhas_b)
+        pela_placa = [b - a for a, b in zip(horas, horas[1:])]
+        self.resumo.append("CT3: intervalos no PC, a partir do ciclo 1: "
+                           + ", ".join(_segundos(i) for i in intervalos)
+                           + "; pelo carimbo do log da placa, desde o ciclo 0: "
+                           + ", ".join(_segundos(i) for i in pela_placa))
 
     def test_ct4_alternancia_do_rx(self):
         """CT4: o RX alterna a cada ciclo, começando ligado."""
@@ -344,7 +371,7 @@ class TestAsyncNasDuasPlacas(unittest.TestCase):
             gravacao.ouvir(2.5)  # defasa os ciclos das duas placas
             b.resetar(espera=0)
             gravacao.ouvir_ate(
-                lambda: len(RE_SENDING.findall(b.recebido.decode("latin-1"))) >= CICLOS, 18.0)
+                lambda: len(RE_SENDING.findall(b.recebido.decode("latin-1"))) >= CICLOS, 28.0)
             gravacao.ouvir(1.0)
         finally:
             a.fechar()
