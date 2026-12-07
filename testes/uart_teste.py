@@ -37,7 +37,7 @@ EVIDENCIAS = RAIZ / "docs" / "evidence"
 # Número de série do DAPLink de cada placa. O Windows e o LinkServer mostram o
 # mesmo número (o LinkServer, em minúsculas).
 SERIES = {
-    "A": os.environ.get("SERIE_PLACA_A", "0200000026284E450028900666A40029CCA1000097969900"),
+    "A": os.environ.get("SERIE_PLACA_A", "0200000027944E450026301565600027D841000097969900"),
     "B": os.environ.get("SERIE_PLACA_B", "0200000025354E450049400E47D6000C2611000097969900"),
 }
 VID_PID_DAPLINK = (0x0D28, 0x0204)

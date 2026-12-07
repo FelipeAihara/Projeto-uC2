@@ -1,0 +1,11 @@
+# CT2 – Linha vazia
+# 2026-12-07 18:00:47, placa A (série 0200000027944E450026301565600027D841000097969900, COM11), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: PASSOU (nenhuma resposta em 500 ms)
+
+[   0.238 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.272 s] PC: "<pyocd terminou o reset>"
+[   1.272 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   1.272 s] PC -> placa A: "\r"
+[   1.272 s] PC -> placa A: "\n"
+[   1.272 s] PC -> placa A: "\r\n"
+[   1.780 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"

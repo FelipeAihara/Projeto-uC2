@@ -17,7 +17,9 @@
 3. Implementação: `lib/uart_assincrona` (a API assíncrona emulada sobre a UART por interrupção, decisão 1) e `src/async_api.c`, com base em `samples/drivers/uart/async_api`. Os dois entram no `CMakeLists.txt`. Commit.
 4. Fase verde, evidências em `docs/evidence/async_api/`, seção 4 do README e diagrama D2. Commit.
 
-Para gravar a B, use `west flash -d <build> --probe 0200000025354e450049400e47d6000c2611000097969900`. Para um build de fonte temporária, acrescente `--no-rebuild`. Confira o que está em cada placa comparando a flash com o `zephyr.bin` pelo pyocd.
+**Placa A trocada em 07/12, depois do passo 3.** A nova tem a série `0200000027944E450026301565600027D841000097969900` (COM11). Ela veio com o firmware de outro projeto (`[PLACA 1] Pronta (destino = placa 2)`, Zephyr 4.5.0-660), apagado com a autorização do usuário, e recebeu a ponte. Revalidação: os fios cruzados estão ligados nos dois sentidos, e os nove casos do echo bot passaram de novo (`docs/evidence/echo_bot/revalidacao_placa_a_nova/`). A A antiga, `…0028…`, é a placa do servo_tracker.
+
+Para gravar a A, use `west flash -d <build> --probe 0200000027944e450026301565600027d841000097969900`. Para gravar a B, use `west flash -d <build> --probe 0200000025354e450049400e47d6000c2611000097969900`. Para um build de fonte temporária, acrescente `--no-rebuild`. Confira o que está em cada placa comparando a flash com o `zephyr.bin` pelo pyocd.
 
 ## Passo 3: echo bot na placa B, com a ponte na A (feito em 07/12)
 

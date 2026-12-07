@@ -81,3 +81,13 @@ restaurado:      A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
 
 A.PTE0 -> B.PTE1: ligado
 B.PTE0 -> A.PTE1: ligado
+
+## Com a placa A trocada por outra (série 0200000027944E45...) (2026-12-07 18:00:28)
+
+repouso:         A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+TX da A em 0:    A.PTE0=0 A.PTE1=1  B.PTE0=1 B.PTE1=0
+TX da B em 0:    A.PTE0=1 A.PTE1=0  B.PTE0=0 B.PTE1=1
+restaurado:      A.PTE0=1 A.PTE1=1  B.PTE0=1 B.PTE1=1
+
+A.PTE0 -> B.PTE1: ligado
+B.PTE0 -> A.PTE1: ligado

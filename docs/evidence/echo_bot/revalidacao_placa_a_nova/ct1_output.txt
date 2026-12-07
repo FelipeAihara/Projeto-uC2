@@ -1,0 +1,15 @@
+# CT1 – Eco básico
+# 2026-12-07 18:00:45, placa A (série 0200000027944E450026301565600027D841000097969900, COM11), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: PASSOU (eco em 4.1 ms, medido no PC, ida e volta pelo fio)
+
+[   0.209 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   1.215 s] PC: "<pyocd terminou o reset>"
+[   1.215 s] placa A -> PC: "Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+[   1.215 s] PC -> placa A: "Hello World!\r"
+[   1.217 s] placa A -> PC: "E"
+[   1.218 s] placa A -> PC: "cho"
+[   1.218 s] placa A -> PC: ":"
+[   1.218 s] placa A -> PC: " Hello Worl"
+[   1.219 s] placa A -> PC: "d"
+[   1.219 s] placa A -> PC: "!\r\n"
+[   1.220 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\n"
