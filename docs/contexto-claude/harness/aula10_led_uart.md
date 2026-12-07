@@ -22,7 +22,8 @@
    - **Placa B trocada.** A nova B tem a série `0200000025354E450049400E47D6000C2611000097969900` (COM10). A antiga (`…0005…`) não tinha defeito.
    - **Rodada acidental.** O `west flash` recompila a pasta de build antes de gravar. O esqueleto compilado de um `src/ponte.c` temporário (o do commit `a9262de`, em `build_ponte_esqueleto/`) foi recompilado com a ponte, e a B recebeu a ponte. Os quatro casos passaram, mas a rodada não valeu como fase vermelha. **Para gravar um build de fonte temporária, use `west flash --no-rebuild`, e confira a flash comparando com o `zephyr.bin` pelo pyocd.**
    - **Fase vermelha:** com o esqueleto de verdade na B, conferido na flash, o CT-E2 ao CT-E5 falharam, com nada atravessando a B.
-   - Falta gravar a ponte na B e rodar os casos verdes.
+   - **Fase verde:** com a ponte nas duas placas, conferida na flash, o CT-E2 ao CT-E5 passaram. Linhas em 22 e 45 ms, rajada de 2048 bytes em 192 ms, rajadas nos dois sentidos em 329 ms, sem perda.
+   - O CT0 não foi repetido com a B nova. O setUp do enlace reseta a B pelo pyocd e espera o boot dela a cada caso, mas o CT0c (reset seletivo) não foi refeito com ela.
 7. Resultados na seção 2.4 do README e diagrama D2.
 
 Antes de commitar uma saída com falha, encurtar os caminhos locais dos tracebacks.
@@ -81,7 +82,7 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 |---|---|---|
 | 0 | Replanejamento com duas placas: README (seções 1, 2 e 2.3) e este arquivo | **Feito em 07/12** |
 | 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | **Feito em 07/12** (passou na tentativa 4, com o reset pelo pyocd) |
-| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | Em andamento: CT-E1 passou em 07/12 |
+| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | Os cinco casos passaram em 07/12; falta o diagrama D2 |
 | 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | CT1 a CT7 escritos em `7fe1b7a` |
 | 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | — |
 | 5 | Conclusões | — |
