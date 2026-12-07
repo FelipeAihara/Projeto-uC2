@@ -100,12 +100,15 @@ class Conversa:
         self.serie = SERIES[placa]
         self.porta = porta_da_placa(placa)
         self.ser = serial.Serial(self.porta, BAUD, timeout=0.02)
-        self.t0 = time.monotonic() if t0 is None else t0
+        self.t0 = time.perf_counter() if t0 is None else t0
         self.registro = []           # (tempo, "origem -> destino", bytes)
         self.recebido = bytearray()  # o que chegou desde o último limpar()
 
     def agora(self) -> float:
-        return time.monotonic() - self.t0
+        # perf_counter, e não monotonic: no Python 3.12 para Windows, o
+        # monotonic só anda de 15,6 em 15,6 ms (GetTickCount64), e os tempos
+        # medidos saíam arredondados, até "0 ms" (CT-E1, 07/12).
+        return time.perf_counter() - self.t0
 
     def ler_disponivel(self) -> bytes:
         """Lê o que já chegou à porta. Se nada chegou, espera até 20 ms."""
@@ -155,19 +158,19 @@ class Conversa:
 
     def ouvir(self, segundos: float) -> bytes:
         """Lê tudo que chegar durante o tempo pedido."""
-        fim = time.monotonic() + segundos
+        fim = time.perf_counter() + segundos
         inicio = len(self.recebido)
-        while time.monotonic() < fim:
+        while time.perf_counter() < fim:
             self.ler_disponivel()
         return bytes(self.recebido[inicio:])
 
     def esperar(self, padrao: str, timeout: float):
         """Espera o padrão (regex) aparecer no que chegou. Retorna o match ou None."""
-        fim = time.monotonic() + timeout
+        fim = time.perf_counter() + timeout
         regex = re.compile(padrao.encode("latin-1"))
         while True:
             achou = regex.search(self.recebido)
-            if achou or time.monotonic() >= fim:
+            if achou or time.perf_counter() >= fim:
                 return achou
             self.ler_disponivel()
 

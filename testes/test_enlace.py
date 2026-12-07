@@ -39,8 +39,8 @@ def rajada(semente: int) -> bytes:
 
 def ouvir_todas(conversas, segundos: float):
     """Lê as portas de todas as placas durante o tempo pedido."""
-    fim = time.monotonic() + segundos
-    while time.monotonic() < fim:
+    fim = time.perf_counter() + segundos
+    while time.perf_counter() < fim:
         for c in conversas:
             c.ler_disponivel()
 
@@ -87,15 +87,15 @@ class _Enlace(unittest.TestCase):
         placa ter recebido o que se espera dela, ou o prazo acabar. Depois, ouve
         mais 0,3 s para pegar bytes a mais. Devolve o tempo até chegar tudo, ou
         None se o prazo acabou."""
-        inicio = time.monotonic()
+        inicio = time.perf_counter()
         for p, dados in envios.items():
             self.c[p].enviar(dados)
         chegou = None
-        while time.monotonic() < inicio + prazo:
+        while time.perf_counter() < inicio + prazo:
             for c in self.c.values():
                 c.ler_disponivel()
             if all(len(self.c[p].recebido) >= len(d) for p, d in esperado.items()):
-                chegou = time.monotonic() - inicio
+                chegou = time.perf_counter() - inicio
                 break
         ouvir_todas(self.c.values(), 0.3)
         return chegou

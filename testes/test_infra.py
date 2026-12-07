@@ -49,8 +49,8 @@ def resetar_e_ouvir(alvo: str, outra: str) -> dict:
         y.limpar()
         x.resetar(espera=0)
         fim_do_reset = x.agora()
-        limite = time.monotonic() + JANELA
-        while time.monotonic() < limite:
+        limite = time.perf_counter() + JANELA
+        while time.perf_counter() < limite:
             for c in (x, y):
                 c.ler_disponivel()
                 if banner[c.placa] is None and BANNER.search(c.recebido):
