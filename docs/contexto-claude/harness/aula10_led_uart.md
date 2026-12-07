@@ -12,7 +12,7 @@
 
 O plano está cumprido. Pendências, todas registradas nas limitações da seção 5 do README:
 
-1. **CT0c:** repetir o reset seletivo com as placas trocadas. O `test_infra.py` leva uns 10 s, mas sobrescreve a evidência da tentativa 4: salve a saída numa subpasta.
+1. ~~CT0c com as placas trocadas~~ **Feito em 07/12:** o CT0 inteiro passou (tentativa 5, `docs/evidence/ct0/placas_trocadas/`).
 2. **Vídeo dos LEDs (opcional):** rodar o CT9 do echo bot enquanto o usuário filma a placa B. É preciso gravar o echo bot na B antes.
 3. **Entrega:** a pasta da Aula 10 no Drive ainda não existe, e a folha de entrega leva o link do repositório.
 
