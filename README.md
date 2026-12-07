@@ -275,19 +275,39 @@ Diagrama do que foi implementado ([código D2](docs/sequence-diagrams/echo_bot.d
 
 ## 4.1 Descrição do Funcionamento
 
-Descrever o comportamento esperado de forma textual, especialmente com a alternância TX/RX.
-Link usado como referência:
-[https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html](https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html)
+Referência: o exemplo oficial `samples/drivers/uart/async_api` do Zephyr 4.5 ([documentação](https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html)).
+
+**O exemplo oficial** usa a API assíncrona da UART: o programa entrega um buffer, e o driver avisa por eventos, num callback, quando terminou.
+- **TX:** a cada 5 s, sorteia de 1 a 4 pacotes e envia cada um com `uart_tx`: `Loop N: Packet: i\r\n`. Se a UART ainda está ocupada com o anterior (`-EBUSY`), o pacote vai para uma fila (`k_fifo`) e sai no evento `UART_TX_DONE` do anterior. Os pacotes ficam em `net_buf`, de um pool de 4.
+- **Alternância do RX:** a cada ciclo, o RX alterna. Num ciclo é ligado (`uart_rx_enable`, com dois buffers de 32 bytes e timeout de 100 µs); no seguinte, desligado (`uart_rx_disable`).
+- **RX:** com o RX ligado, cada `UART_RX_RDY` mostra os bytes recebidos num hexdump do log (`RX_RDY`). O evento vem quando o buffer enche ou quando a linha fica parada além do timeout. Quando um buffer começa a ser usado, o driver pede o próximo (`UART_RX_BUF_REQUEST`), e os dois buffers se alternam.
+- **Log:** mostra `Loop N: Sending K packets` e `RX is now enabled` ou `disabled`.
+
+**A KL25Z não tem a API assíncrona** (seção 1). A `lib/uart_assincrona` a emula sobre a UART por interrupção, com as mesmas estruturas e os mesmos eventos do Zephyr (`struct uart_event`, `UART_TX_DONE`, `UART_RX_RDY`, `UART_RX_BUF_REQUEST`, `UART_RX_BUF_RELEASED` e `UART_RX_DISABLED`). As funções têm o prefixo `uart_assinc_` no lugar de `uart_`, porque as do Zephyr existem e respondem "não suportado". O `src/async_api.c` é o exemplo com esse prefixo.
+
+**Nesta bancada**, o async API roda na placa B e usa a UART1, o fio. Os pacotes chegam ao PC pela ponte da placa A, e o log sai pelo console da B (UART0). Assim os pacotes e o log não se misturam, ao contrário do exemplo, que usa uma porta só. No CT7, as duas placas rodam o async API e trocam pacotes pelo fio. O LED verde da placa B pisca a cada pacote enviado (`UART_TX_DONE`).
 
 ## 4.2 Casos de Teste Planejados (TDD)
 
-### CT1 – Transmissão de pacotes a cada 5s
+Os casos estão em `testes/test_async_api.py`. Os casos CT1 a CT6 e o CT8 usam uma gravação só, de quatro ciclos de 5 s. O PC reseta a placa B, ouve as duas portas e manda bytes pela porta da A nos momentos certos. Cada caso confere uma parte da gravação, que fica em `docs/evidence/async_api/`.
 
-### CT2 – Recepção
+| Caso | Montagem | O que o PC faz | Esperado | Critério de aceitação |
+|---|---|---|---|---|
+| CT1 – Pacotes a cada ciclo | B no async, A na ponte | Ouve a porta da A e o console da B | Em cada ciclo, os K pacotes anunciados no log (`Sending K packets`, de 1 a 4) chegam pela porta da A | Todos, de `Packet: 0` a `Packet: K-1`, na ordem e sem pacote a mais, inclusive os que esperaram na fila do `-EBUSY` |
+| CT2 – Recepção | idem | Manda `Hello` num ciclo com o RX ligado e num com ele desligado | Com o RX ligado, um `RX_RDY` com `48 65 6c 6c 6f`; com ele desligado, nada | Bytes exatos, e nenhum `RX_RDY` no ciclo desligado |
+| CT3 – Período de 5 s | idem | Mede o tempo entre os `Sending` | 5 s | Cada intervalo entre 4,95 e 5,05 s (1%) |
+| CT4 – Alternância do RX | idem | Lê os `RX is now ...` | Ligado, desligado, ligado, desligado | Alterna a cada ciclo, começando ligado |
+| CT5 – Troca de buffer | idem | Manda 40 bytes de uma vez, com o RX ligado | Dois `RX_RDY`: 32 bytes (buffer cheio) e 8 (timeout) | Tamanhos 32 e 8, com os 40 bytes na ordem |
+| CT6 – Timeout | idem | Manda `A`, espera 50 ms e manda `B`, com o RX ligado | Dois `RX_RDY` separados: `41` e `42` | Dois eventos, de um byte cada |
+| CT7 – As duas placas | A e B no async | Reseta a A, e a B 2,5 s depois; ouve os dois consoles por três ciclos | Os pacotes de uma placa aparecem nos `RX_RDY` da outra quando o RX dela estava ligado no envio | Todos os pacotes enviados com o RX da outra ligado aparecem, e nenhum enviado com ele desligado |
+| CT8 – LED verde | B no async, A na ponte | Lê o pino do verde da B (PTB19) pelo pyocd durante a gravação | O verde acende a cada ciclo, com os pacotes | Aceso a menos de 300 ms de cada `Sending`, e apagado no meio do ciclo. O log sai depois dos pacotes, pela thread de log, por isso a janela vale antes e depois |
 
-### CT3 – Verificação de timing dos 5s
+O CT7 precisa do async API gravado também na placa A, e roda com `PLACA_A=async`. Os outros casos rodam com a ponte na A, o padrão.
 
-(Adicionar mais casos se necessário.)
+```
+python -m unittest discover -s testes -p "test_async_api.py" -v
+$env:PLACA_A = "async"; python -m unittest discover -s testes -p "test_async_api.py" -v
+```
 
 ## 4.3 Implementação
 

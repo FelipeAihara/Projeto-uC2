@@ -12,7 +12,13 @@
 
 **Passo 4 do plano: async API** (seção 4 do README). As placas ficam na montagem cruzada, com a ponte na A.
 
-1. Testes antes do código: `testes/test_async_api.py`, com os casos de "Casos planejados para o async" (mais abaixo), com a B no async e a A na ponte; o caso 7 é com as duas placas no async. Comportamento esperado e casos na seção 4 do README. Commit.
+1. **Testes antes do código (feito em 07/12):** `testes/test_async_api.py`.
+   - **CT1 a CT6 e CT8**, com a B no async e a A na ponte, usam uma gravação só, de quatro ciclos, feita no `setUpClass`. O PC injeta `Hello` com o RX ligado e com ele desligado, 40 bytes, e `A` + 50 ms + `B`.
+   - **CT8** lê o pino do LED verde da B pelo pyocd.
+   - **CT7**, com as duas placas no async, roda com `PLACA_A=async`. A B é resetada 2,5 s depois da A, para os ciclos não coincidirem.
+   - **Nesta bancada, o log da B sai pelo console dela e os pacotes pelo fio**, então eles não se misturam.
+   - As funções de leitura do log foram conferidas com linhas sintéticas no formato do Zephyr: hexdump de 16 bytes por linha, minúsculo, com `|`.
+   - Casos na seção 4 do README.
 2. Fase vermelha com o esqueleto (`src/async_api.c`) na B. Commit.
 3. Implementação: `lib/uart_assincrona` (a API assíncrona emulada sobre a UART por interrupção, decisão 1) e `src/async_api.c`, com base em `samples/drivers/uart/async_api`. Os dois entram no `CMakeLists.txt`. Commit.
 4. Fase verde, evidências em `docs/evidence/async_api/`, seção 4 do README e diagrama D2. Commit.
