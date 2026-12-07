@@ -1,0 +1,40 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+test_ct0a_reset_e_boot_da_placa_A (test_infra.TestInfraestrutura.test_ct0a_reset_e_boot_da_placa_A)
+CT0a: depois do reset da placa A, ela imprime o banner do Zephyr em até 3 s. ... FAIL
+test_ct0b_reset_e_boot_da_placa_B (test_infra.TestInfraestrutura.test_ct0b_reset_e_boot_da_placa_B)
+CT0b: depois do reset da placa B, ela imprime o banner do Zephyr em até 3 s. ... FAIL
+test_ct0c_reset_so_da_placa_pedida (test_infra.TestInfraestrutura.test_ct0c_reset_so_da_placa_pedida)
+CT0c: o reset de uma placa não reinicia a outra, nos dois sentidos. ... FAIL
+
+======================================================================
+FAIL: test_ct0a_reset_e_boot_da_placa_A (test_infra.TestInfraestrutura.test_ct0a_reset_e_boot_da_placa_A)
+CT0a: depois do reset da placa A, ela imprime o banner do Zephyr em até 3 s.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_infra.py", line 86, in test_ct0a_reset_e_boot_da_placa_A
+    self.assertIsNotNone(self.depois_do_reset["A"]["A"],
+AssertionError: unexpectedly None : nenhum banner da placa A depois do reset dela: ou o reset não aconteceu, ou o firmware não deu boot
+
+======================================================================
+FAIL: test_ct0b_reset_e_boot_da_placa_B (test_infra.TestInfraestrutura.test_ct0b_reset_e_boot_da_placa_B)
+CT0b: depois do reset da placa B, ela imprime o banner do Zephyr em até 3 s.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_infra.py", line 92, in test_ct0b_reset_e_boot_da_placa_B
+    self.assertIsNotNone(self.depois_do_reset["B"]["B"],
+AssertionError: unexpectedly None : nenhum banner da placa B depois do reset dela: ou o reset não aconteceu, ou o firmware não deu boot
+
+======================================================================
+FAIL: test_ct0c_reset_so_da_placa_pedida (test_infra.TestInfraestrutura.test_ct0c_reset_so_da_placa_pedida)
+CT0c: o reset de uma placa não reinicia a outra, nos dois sentidos.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_infra.py", line 99, in test_ct0c_reset_so_da_placa_pedida
+    self.fail("inconclusivo: sem o banner da placa resetada, não dá para saber "
+AssertionError: inconclusivo: sem o banner da placa resetada, não dá para saber se o reset chegou a alguma placa (ver CT0a e CT0b)
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.592s
+
+FAILED (failures=3)

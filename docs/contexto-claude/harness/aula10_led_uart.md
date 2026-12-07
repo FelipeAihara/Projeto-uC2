@@ -22,10 +22,13 @@ Feito em 07/12:
 - `LinkServer probe <série> dapinfo` escolhe a sonda pela série (código 0). Uma série inexistente dá "No probes matched" (código −1), então um erro de série falha alto em vez de resetar a placa errada.
 - Testes escritos: `testes/uart_teste.py` acha cada placa pela série e reseta só ela, e `testes/test_infra.py` tem o CT0a, o CT0b e o CT0c.
 
+- **CT0 tentativa 3 (vermelho):** o reset pelo LinkServer (`probe <série> wiretimedreset 50`) roda sem erro e **não reinicia a placa** com este DAPLink. A placa A, com o servo_tracker imprimindo a cada 0,25 s, continuou imprimindo. Evidência em `docs/evidence/ct0/tentativa3_linkserver/`. Fora da suíte, `python -m pyocd reset -u <série> -t kl25z -m hw` reiniciou as duas placas. A A mostrou o banner e o cabeçalho do servo_tracker. A B imprimiu `[A] echo_bot pronto`, de um firmware antigo sem banner, talvez de um colega.
+
 Falta:
 
-1. Gravar o esqueleto nas duas com `west flash -d build --probe <série>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa. Isso apaga o firmware do servo_tracker da placa A; para voltar, basta regravá-lo pelo projeto servo_tracker.
-2. Rodar o CT0, salvar a evidência, acrescentar a tentativa 3 na seção 2.2 do README e commitar.
+1. Trocar o reset do `uart_teste.py` pelo do pyocd (`-m hw`) e commitar.
+2. **Gravar o esqueleto nas duas, com a autorização do usuário.** Em 07/12, o modo automático do Claude Code bloqueou o `west flash`. A gravação apaga o firmware do servo_tracker da placa A (para voltar, basta regravá-lo pelo projeto servo_tracker) e o echo_bot antigo da B. Comando: `west flash -d build --probe <série>`. **Não usar `--dev-id`:** o runner do LinkServer o ignora e grava sempre a primeira placa.
+3. Rodar o CT0 (tentativa 4), salvar a evidência em `docs/evidence/ct0/`, acrescentar a tentativa 4 na seção 2.2 do README e commitar.
 
 ## O que o enunciado pede
 
@@ -56,7 +59,7 @@ O usuário passou a ter duas FRDM-KL25Z e pediu o exercício com as placas conve
 - **Enlace:** UART1 em PTE0 (TX, J2-18) e PTE1 (RX, J2-20), com fios cruzados e GND comum (J2-14). Um documento da NXP troca o J2-18 e o J2-20; a NXP e o esquemático confirmam esta versão. A UART0 continua sendo o console de cada placa.
 - **A UART1 não existe no devicetree da KL25Z no Zephyr 4.5.** Um teste de compilação isolado, fora do repositório, confirmou este overlay: `uart1: uart@4006b000`, `compatible = "nxp,kinetis-uart"`, `interrupts = <13 0>` com `interrupt-names = "status"`, `clocks = <&sim KINETIS_SIM_CLOCK(KINETIS_SIM_BUS_CLK, 0x1034, 11)>` e pinctrl `UART1_RX_PTE1` e `UART1_TX_PTE0`. **Sem o nome "status", o driver `uart_mcux` não liga a interrupção, e a recepção falha sem dar erro.** Falta provar no hardware (CT-E1).
 - **Três firmwares no Kconfig:** `ponte` (placa A: repassa bytes entre o PC e o fio; é o terminal do echo bot e o instrumento dos testes), `echo_bot` (placa B) e `async_api` (placa B, e também a A no teste final). No passo 2, a escolha `ETAPA_*` passa a se chamar `FIRMWARE_*`, porque a ponte não é uma etapa.
-- **Gravar e resetar uma placa específica:** `west flash -d <build> --probe <serial>` e `LinkServer probe <serial> wiretimedreset 50`. O runner do LinkServer ignora o `--dev-id` do west.
+- **Gravar e resetar uma placa específica:** para gravar, `west flash -d <build> --probe <serial>`; o runner do LinkServer ignora o `--dev-id` do west. Para resetar, `python -m pyocd reset -u <serial> -t kl25z -m hw`. O `LinkServer probe <serial> wiretimedreset 50` roda sem erro, mas não reinicia a placa com o DAPLink (CT0, tentativa 3).
 - Os casos CT1 a CT7 do echo bot continuam os mesmos. Muda só a bancada: o PC fala pela COM da placa A e reseta a placa B.
 
 ## Método (TDD), escrito também no README, seção 2.1
@@ -116,7 +119,7 @@ Com a placa B no async e a A na ponte:
 - **Capacidade do DAPLink:** a interface USB da placa pode perder bytes em rajadas do PC para a placa (CT5 e CT6). É preciso separar falha do DAPLink de falha do firmware: o CT-E4 mede a bancada antes.
 - **LED:** o PC não vê o LED, então a evidência do LED é visual (vídeo ou foto).
 - **UART1 sem prova no hardware:** o overlay só foi compilado. O CT-E1 (loopback) é a primeira prova; se falhar, investigar clock e baud rate antes de seguir.
-- **CT0 nunca passou:** se o reset pelo LinkServer falhar aqui também, usar a regravação como reset e registrar no relatório.
+- **CT0 nunca passou:** o reset pelo LinkServer não funciona com o DAPLink (tentativa 3). O do pyocd funcionou no diagnóstico; se falhar na suíte, usar a regravação como reset e registrar no relatório.
 - **Fiação:** TX com TX faz as duas saídas brigarem. Seguir a tabela da seção 2.3 do README e ligar o GND.
 - **COMs mudam de número com duas placas:** os testes acham as placas pelo número de série.
 

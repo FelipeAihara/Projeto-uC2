@@ -72,16 +72,15 @@ O módulo acha a porta de cada placa pelo número de série do DAPLink, e não p
 
 ## 2.2 CT0 – Infraestrutura de teste
 
-Antes dos casos de cada etapa, o CT0 (`testes/test_infra.py`) confere que o PC consegue **resetar a placa e ler o boot**. Todos os outros casos dependem disso para começar de um estado conhecido.
+Antes dos casos de cada etapa, o CT0 (`testes/test_infra.py`) confere que o PC consegue **achar cada placa, resetá-la e ler o boot dela** (CT0a e CT0b), e que **o reset de uma placa não reinicia a outra** (CT0c). Todos os outros casos dependem disso para começar de um estado conhecido. As tentativas 1 e 2 foram no computador anterior, com uma placa só.
 
 | Tentativa | Como o PC reseta a placa | Resultado | Evidência |
 |---|---|---|---|
 | 1 | "Break" na serial, que muitos DAPLink tratam como reset | **Falhou.** Nenhum banner em 3 s. O teste levou 33 s em vez de ~4 s, e logo depois a placa sumiu do USB. | [ct0_tentativa_break.txt](docs/evidence/ct0_tentativa_break.txt) |
 | 2 | Pino de reset da placa, acionado pelo próprio probe: `LinkServer probe '#1' wiretimedreset 50` | **Falhou (06/12).** O comando roda (código 0, "Reset pin state: 01"), mas nenhum banner chega em 3 s. Ainda não se sabe se o reset não acontece ou se o esqueleto não dá boot: ele nunca foi visto imprimindo. | [ct0_tentativa_pino.txt](docs/evidence/ct0_tentativa_pino.txt) |
+| 3 | Pino de reset de cada placa, pela sonda dela, escolhida pelo número de série: `LinkServer probe <série> wiretimedreset 50`. Computador novo, duas placas, antes de gravar o esqueleto. | **Falhou (07/12): o reset não acontece.** A placa A ainda tinha o firmware de outro projeto, que imprime uma linha a cada 0,25 s, e as linhas continuaram durante e depois do reset, sem banner e sem pausa. A placa B ficou muda; o firmware dela imprime uma linha quando reinicia, então ela também não reiniciou. O CT0c ficou inconclusivo. | [tentativa3_linkserver/](docs/evidence/ct0/tentativa3_linkserver/) |
 
-O reset pelo pino não depende do firmware, mas exige o LinkServer instalado no PC que roda os testes.
-
-**Diagnóstico em andamento:** desde 06/12, o Smart App Control do Windows bloqueia a gravação pelo LinkServer (`crt_emu_cm_redlink.exe`). Gravando pelo drive DAPLINK, a placa sai do USB logo depois do reset automático, como já tinha acontecido na tentativa 1. O próximo passo é um esqueleto que imprima um sinal de vida a cada segundo, para provar que o firmware roda sem depender de pegar o boot.
+**O que a tentativa 3 mostra:** o comando de reset do LinkServer roda sem erro, mas não reinicia a placa com o DAPLink da FRDM-KL25Z. Na tentativa 2, não dava para saber se o reset falhava ou se o esqueleto não dava boot, porque o esqueleto imprime uma vez só, no boot. Na tentativa 3, um firmware que imprime sem parar continuou imprimindo: o reset não aconteceu. Fora da suíte de testes, o reset de hardware do pyocd (`pyocd reset -m hw`), pela mesma sonda, reiniciou as duas placas. A tentativa 4 repete o CT0 com o reset do pyocd e com o esqueleto gravado nas duas placas.
 
 ## 2.3 Bancada: duas placas conversando
 
