@@ -16,7 +16,7 @@
 2. Material: 4 fios jumper, 3 para ligar A e B e 1 para o loopback.
 3. **Testes antes do código (feito em 07/12):** `testes/test_enlace.py`, com o CT-E1 (loopback), o CT-E2 (A → B), o CT-E3 (B → A), o CT-E4 (rajada de 2048 bytes) e o CT-E5 (rajadas nos dois sentidos ao mesmo tempo). A montagem dos fios é declarada em `MONTAGEM` (`loopback` ou `cruzada`); os casos da outra montagem ficam *skipped*. Casos na seção 2.4 do README. **No passo 2, as duas placas rodam a ponte**, para o PC injetar numa ponta e conferir na outra.
 4. Esqueleto da ponte (só avisa `ponte: pronta`), com a UART1 no overlay, a escolha `ETAPA_*` do Kconfig renomeada para `FIRMWARE_*`, o `ponte.conf` e um preset. **Feito em 07/12:** os três firmwares compilam, todos com a UART1 no devicetree, e o esqueleto está gravado nas duas placas.
-5. Jumper de loopback na placa A (PTE0 com PTE1), sem fios até a B. **CT-E1 vermelho feito em 07/12:** a A avisou `ponte: pronta` e nenhum byte voltou. A ponte está implementada (`86dffcc`) e gravada na A. **Verde, tentativa 1: falhou pela montagem.** O pyocd mostrou que os bytes saem pela UART1 e nada chega ao RX, e o teste elétrico mostrou o PTE0 sem ligação com o PTE1. Teste elétrico: ligar o bit SBK do `UART1_C2` (0x4006B003) põe o TX em 0, e os níveis dos pinos se leem no `GPIOE_PDIR` (0x400FF110), com o pyocd em attach. O script fica na pasta temporária da sessão (`teste_jumper.py`) e anexa a `docs/evidence/enlace/diagnostico_jumper.txt`. Falta o usuário refazer o jumper e repetir o verde.
+5. Jumper de loopback na placa A (PTE0 com PTE1), sem fios até a B. **CT-E1 vermelho feito em 07/12:** a A avisou `ponte: pronta` e nenhum byte voltou. A ponte está implementada (`86dffcc`) e gravada na A. **Verde, tentativa 1: falhou pela montagem.** O pyocd mostrou que os bytes saem pela UART1 e nada chega ao RX, e o teste elétrico mostrou o PTE0 sem ligação com o PTE1. Teste elétrico: ligar o bit SBK do `UART1_C2` (0x4006B003) põe o TX em 0, e os níveis dos pinos se leem no `GPIOE_PDIR` (0x400FF110), com o pyocd em attach. O script fica na pasta temporária da sessão (`teste_jumper.py`) e anexa a `docs/evidence/enlace/diagnostico_jumper.txt`. **Verde, tentativa 2: passou** (28 bytes em 4 ms), depois de o usuário refazer o jumper. No meio do caminho, o usuário chegou a ligar o PTE0 de uma placa no PTE1 da outra, achando que era o loopback: o teste elétrico nas duas placas (SBK em cada uma, lendo os quatro pinos) mostrou a ligação real.
 6. Tirar o jumper e ligar os fios cruzados (PTE0 de uma placa no PTE1 da outra, e GND com GND). O usuário conhece os pinos pelo nome PTxx, não pelo número do conector J. CT-E2 a CT-E5 vermelhos, com a B ainda no esqueleto. Gravar a ponte na B e rodar os casos verdes.
 7. Resultados na seção 2.4 do README e diagrama D2.
 
@@ -76,7 +76,7 @@ Um commit por fase: testes antes, fase vermelha (`tdd_vermelho.txt`), implementa
 |---|---|---|
 | 0 | Replanejamento com duas placas: README (seções 1, 2 e 2.3) e este arquivo | **Feito em 07/12** |
 | 1 | CT0 com duas placas: achar, resetar e ler o boot de cada placa (CT0a, CT0b e CT0c) | **Feito em 07/12** (passou na tentativa 4, com o reset pelo pyocd) |
-| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A) e CT-E4 (rajada de 2 KB) | Próximo |
+| 2 | Enlace UART1 e ponte: CT-E1 (loopback), CT-E2 (A → B), CT-E3 (B → A), CT-E4 (rajada de 2 KB) e CT-E5 (rajadas nos dois sentidos) | Em andamento: CT-E1 passou em 07/12 |
 | 3 | Etapa 1: echo bot na placa B, com a ponte na A (CT1 a CT9) | CT1 a CT7 escritos em `7fe1b7a` |
 | 4 | Etapa 2: async API, primeiro na placa B com a ponte na A, depois nas duas placas (CT1 a CT7) | — |
 | 5 | Conclusões | — |
@@ -122,7 +122,8 @@ Com a placa B no async e a A na ponte:
 - **Mesma porta:** na etapa 2, os logs do Zephyr saem na mesma UART0 dos pacotes, e os testes precisam ignorá-los. Desde 07/12, a etapa 1 é compilada sem log.
 - **Capacidade do DAPLink:** a interface USB da placa pode perder bytes em rajadas do PC para a placa (CT5 e CT6). É preciso separar falha do DAPLink de falha do firmware: o CT-E4 mede a bancada antes.
 - **LED:** o PC não vê o LED, então a evidência do LED é visual (vídeo ou foto).
-- **UART1 sem prova no hardware:** o overlay só foi compilado. O CT-E1 (loopback) é a primeira prova; se falhar, investigar clock e baud rate antes de seguir.
+- **UART1:** provada no hardware pelo CT-E1 (loopback na placa A, 07/12).
+- **Relógio dos testes:** usar `time.perf_counter()`. No Python 3.12 para Windows, o `time.monotonic()` só anda de 15,6 em 15,6 ms; ele foi trocado em `78a74b9`, depois de o CT-E1 medir "0 ms".
 - **Reset:** só o do pyocd funciona com o DAPLink (CT0, tentativas 3 e 4). O pyocd segura a sonda por cerca de 1 s; se um caso precisar medir o tempo de boot, contar do início do comando, não do fim.
 - **Fiação:** TX com TX faz as duas saídas brigarem. Seguir a tabela da seção 2.3 do README e ligar o GND.
 - **COMs mudam de número com duas placas:** os testes acham as placas pelo número de série.

@@ -8,3 +8,9 @@ repouso:               C2=0x2c  PTE0=1  PTE1=1
 TX em 0 (SBK ligado):  C2=0x2d  PTE0=0  PTE1=1
 restaurado:            C2=0x2c  PTE0=1  PTE1=1
 PTE0 ligado ao PTE1: NÃO
+
+## depois: jumper refeito pelo usuário (PTE0 e PTE1 da placa A) (2026-12-07 16:54:07)
+repouso:               C2=0x2c  PTE0=1  PTE1=1
+TX em 0 (SBK ligado):  C2=0x2d  PTE0=0  PTE1=0
+restaurado:            C2=0x2c  PTE0=1  PTE1=1
+PTE0 ligado ao PTE1: SIM
