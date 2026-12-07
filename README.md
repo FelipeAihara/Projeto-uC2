@@ -5,10 +5,15 @@ Atividade: Comunicação UART
 
 ## 1. Informações Gerais
 
-* Dupla:
+* Grupo:
 
-  * Integrante 1: Bernardo Machado
-  * Integrante 2: — (atividade feita individualmente, com duas placas). Duas FRDM-KL25Z, A e B, conversam entre si pela UART1, ligadas por fios. O PC conduz os testes pela porta serial USB de cada placa (UART0, via DAPLink, 115200 bps): envia as entradas, lê o console das duas e confere as saídas. Até 06/12, o plano era o PC fazer o papel da outra placa (seção 2.3).
+  * Bernardo Machado
+  * Felipe Aihara
+  * Francisco Astória
+
+  A atividade foi feita pelo grupo, e cada integrante fez uma parte de um projeto maior.
+
+* Bancada: duas FRDM-KL25Z, A e B, conversam entre si pela UART1, ligadas por fios. O PC conduz os testes pela porta serial USB de cada placa (UART0, via DAPLink, 115200 bps): envia as entradas, lê o console das duas e confere as saídas. Até 06/12, o plano era o PC fazer o papel da outra placa (seção 2.3).
 
 * Objetivo: implementar, testar e documentar aplicações de comunicação UART baseadas nos exemplos oficiais “echo_bot” e “async_api”, utilizando desenvolvimento orientado a testes, diagramas de sequência D2 e registro de evidências.
 
@@ -352,7 +357,7 @@ Diagrama do que foi implementado ([código D2](docs/sequence-diagrams/async_api.
 
 ---
 
-# 5. Conclusões da Dupla
+# 5. Conclusões do Grupo
 
 * **O que deu certo:**
   * **A bancada de duas placas com a ponte.** Com a ponte na placa A, o PC consegue injetar bytes e observar os dois lados do fio. Assim todos os casos viraram testes automáticos, com a conversa gravada como evidência: 5 do enlace, 9 do echo bot e 8 do async API.

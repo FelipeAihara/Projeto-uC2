@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-30T13:15:56.983Z
 ---
 
-A Aula 10 (comunicação UART: echo bot e async API) está em andamento na branch `led-uart`, desde 30/11/2026. É individual; desde 07/12, com duas FRDM-KL25Z conversando pela UART1 (antes, o PC fazia o papel da outra placa). O usuário insistiu que o desenvolvimento seja orientado a testes, com cada etapa compondo o relatório no README: testes escritos antes, commit da fase vermelha, implementação, commit da fase verde com evidências, diagrama D2.
+A Aula 10 (comunicação UART: echo bot e async API) está em andamento na branch `led-uart`, desde 30/11/2026. Foi feita pelo grupo Bernardo Machado, Felipe Aihara e Francisco Astória, e cada integrante fez uma parte de um projeto maior. Desde 07/12, a bancada tem duas FRDM-KL25Z conversando pela UART1 (antes, o PC fazia o papel da outra placa). O usuário insistiu que o desenvolvimento seja orientado a testes, com cada etapa compondo o relatório no README: testes escritos antes, commit da fase vermelha, implementação, commit da fase verde com evidências, diagrama D2.
 
 **Why:** pedido explícito do usuário ("é muito importante que o desenvolvimento seja orientado a testes, com cada etapa compondo o relatório"). O professor avalia testes e evidências.
 
