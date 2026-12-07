@@ -19,7 +19,7 @@
    - **Nesta bancada, o log da B sai pelo console dela e os pacotes pelo fio**, então eles não se misturam.
    - As funções de leitura do log foram conferidas com linhas sintéticas no formato do Zephyr: hexdump de 16 bytes por linha, minúsculo, com `|`.
    - Casos na seção 4 do README.
-2. Fase vermelha com o esqueleto (`src/async_api.c`) na B. Commit.
+2. **Fase vermelha (feito em 07/12):** com o esqueleto do async na B e a ponte na A, conferidos na flash, o CT1 ao CT6 e o CT8 falharam sem log de ciclo, e o CT7 ficou como *skipped*.
 3. Implementação: `lib/uart_assincrona` (a API assíncrona emulada sobre a UART por interrupção, decisão 1) e `src/async_api.c`, com base em `samples/drivers/uart/async_api`. Os dois entram no `CMakeLists.txt`. Commit.
 4. Fase verde, evidências em `docs/evidence/async_api/`, seção 4 do README e diagrama D2. Commit.
 

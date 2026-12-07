@@ -1,0 +1,10 @@
+# Etapa 2 – Gravação com o async API na placa B e a ponte na A
+# 2026-12-07 18:18:46, placa A (série 0200000027944E450026301565600027D841000097969900, COM11), placa B (série 0200000025354E450049400E47D6000C2611000097969900, COM10), 115200 bps
+# Resultado: porta da A: pacotes da B; console da B: log
+
+[   0.213 s] PC -> placa A: "<reset de hardware pelo pyocd>"
+[   1.261 s] PC: "<pyocd terminou o reset>"
+[   1.262 s] placa A -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\nponte: pronta\r\n"
+[   1.463 s] PC -> placa B: "<reset de hardware pelo pyocd>"
+[   2.389 s] PC: "<pyocd terminou o reset>"
+[   2.636 s] placa B -> PC: "*** Booting Zephyr OS build v4.5.0 ***\r\nasync_api: esqueleto, ainda sem transmissao\r\n"

@@ -316,26 +316,11 @@ $env:PLACA_A = "async"; python -m unittest discover -s testes -p "test_async_api
 
 ## 4.4 Evidências de Funcionamento
 
-Salvar em `docs/evidence/async_api/`.
+As evidências ficam em `docs/evidence/async_api/`. São a saída de cada fase (`tdd_vermelho.txt` e `tdd_verde.txt`), a gravação das duas portas (`gravacao_ponte.txt` e `gravacao_duas_placas.txt`) e o resumo do que cada caso mediu (`resumo_ponte.txt` e `resumo_duas_placas.txt`).
 
-Exemplo:
-
-```
-Loop 0:
-Sending 3 packets (packet size: 5)
-Packet: 0
-Packet: 1
-Packet: 2
-```
-
-Ou:
-
-```
-RX is now enabled
-UART callback: RX_RDY
-Data (HEX): 48 65 6C 6C 6F
-Data (ASCII): Hello
-```
+| Fase | Firmware | Resultado | Evidência |
+|---|---|---|---|
+| Vermelha (07/12) | Esqueleto do async API na placa B e ponte na A, conferidos na flash | **CT1 a CT6 e CT8 falharam, como esperado.** A B deu boot (o console mostrou `async_api: esqueleto, ainda sem transmissao`), mas não houve log de ciclo nem pacote. O CT7 ficou como *skipped*, porque precisa do async também na A. | [tdd_vermelho.txt](docs/evidence/async_api/tdd_vermelho.txt) |
 
 ## 4.5 Diagramas de Sequência D2
 

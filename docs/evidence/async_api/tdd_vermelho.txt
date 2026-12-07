@@ -1,0 +1,91 @@
+# Saída do unittest. O caminho local dos arquivos foi encurtado para o caminho no repositório.
+
+test_ct1_pacotes_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct1_pacotes_a_cada_ciclo)
+CT1: em cada ciclo, os K pacotes anunciados chegam pela porta da A, na ordem, sem sobra. ... FAIL
+test_ct2_recepcao_so_com_rx_ligado (test_async_api.TestAsyncComPonte.test_ct2_recepcao_so_com_rx_ligado)
+CT2: 'Hello' com o RX ligado gera RX_RDY 48 65 6c 6c 6f; com ele desligado, nada. ... FAIL
+test_ct3_periodo_de_5_s (test_async_api.TestAsyncComPonte.test_ct3_periodo_de_5_s)
+CT3: o intervalo entre os ciclos fica entre 4,95 e 5,05 s. ... FAIL
+test_ct4_alternancia_do_rx (test_async_api.TestAsyncComPonte.test_ct4_alternancia_do_rx)
+CT4: o RX alterna a cada ciclo, começando ligado. ... FAIL
+test_ct5_troca_de_buffer (test_async_api.TestAsyncComPonte.test_ct5_troca_de_buffer)
+CT5: 40 bytes com o RX ligado geram dois RX_RDY, de 32 e de 8 bytes. ... FAIL
+test_ct6_timeout_separa_eventos (test_async_api.TestAsyncComPonte.test_ct6_timeout_separa_eventos)
+CT6: 'A', 50 ms de pausa e 'B' geram dois RX_RDY separados. ... FAIL
+test_ct8_led_verde_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct8_led_verde_a_cada_ciclo)
+CT8: o verde acende perto de cada 'Sending' e está apagado no meio do ciclo. ... FAIL
+setUpClass (test_async_api.TestAsyncNasDuasPlacas) ... skipped 'precisa do async API na placa A (PLACA_A = ponte)'
+
+======================================================================
+FAIL: test_ct1_pacotes_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct1_pacotes_a_cada_ciclo)
+CT1: em cada ciclo, os K pacotes anunciados chegam pela porta da A, na ordem, sem sobra.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 217, in test_ct1_pacotes_a_cada_ciclo
+    self._exigir_ciclos()
+  File "testes\test_async_api.py", line 212, in _exigir_ciclos
+    self.assertGreaterEqual(len(self.envios), CICLOS,
+AssertionError: 0 not greater than or equal to 4 : o log da B mostrou 0 ciclo(s) de 4
+
+======================================================================
+FAIL: test_ct2_recepcao_so_com_rx_ligado (test_async_api.TestAsyncComPonte.test_ct2_recepcao_so_com_rx_ligado)
+CT2: 'Hello' com o RX ligado gera RX_RDY 48 65 6c 6c 6f; com ele desligado, nada.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 231, in test_ct2_recepcao_so_com_rx_ligado
+    self.assertIsNotNone(self.t_hello_ligado, "o log da B não mostrou 'RX is now enabled'")
+AssertionError: unexpectedly None : o log da B não mostrou 'RX is now enabled'
+
+======================================================================
+FAIL: test_ct3_periodo_de_5_s (test_async_api.TestAsyncComPonte.test_ct3_periodo_de_5_s)
+CT3: o intervalo entre os ciclos fica entre 4,95 e 5,05 s.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 241, in test_ct3_periodo_de_5_s
+    self._exigir_ciclos()
+  File "testes\test_async_api.py", line 212, in _exigir_ciclos
+    self.assertGreaterEqual(len(self.envios), CICLOS,
+AssertionError: 0 not greater than or equal to 4 : o log da B mostrou 0 ciclo(s) de 4
+
+======================================================================
+FAIL: test_ct4_alternancia_do_rx (test_async_api.TestAsyncComPonte.test_ct4_alternancia_do_rx)
+CT4: o RX alterna a cada ciclo, começando ligado.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 251, in test_ct4_alternancia_do_rx
+    self.assertGreaterEqual(len(estados), CICLOS, f"só {len(estados)} estados do RX no log")
+AssertionError: 0 not greater than or equal to 4 : só 0 estados do RX no log
+
+======================================================================
+FAIL: test_ct5_troca_de_buffer (test_async_api.TestAsyncComPonte.test_ct5_troca_de_buffer)
+CT5: 40 bytes com o RX ligado geram dois RX_RDY, de 32 e de 8 bytes.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 258, in test_ct5_troca_de_buffer
+    self.assertIsNotNone(self.t_ct5, "o log da B não mostrou 'RX is now enabled'")
+AssertionError: unexpectedly None : o log da B não mostrou 'RX is now enabled'
+
+======================================================================
+FAIL: test_ct6_timeout_separa_eventos (test_async_api.TestAsyncComPonte.test_ct6_timeout_separa_eventos)
+CT6: 'A', 50 ms de pausa e 'B' geram dois RX_RDY separados.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 266, in test_ct6_timeout_separa_eventos
+    self.assertIsNotNone(self.t_ct6, "o log da B não mostrou 'RX is now enabled'")
+AssertionError: unexpectedly None : o log da B não mostrou 'RX is now enabled'
+
+======================================================================
+FAIL: test_ct8_led_verde_a_cada_ciclo (test_async_api.TestAsyncComPonte.test_ct8_led_verde_a_cada_ciclo)
+CT8: o verde acende perto de cada 'Sending' e está apagado no meio do ciclo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "testes\test_async_api.py", line 273, in test_ct8_led_verde_a_cada_ciclo
+    self._exigir_ciclos()
+  File "testes\test_async_api.py", line 212, in _exigir_ciclos
+    self.assertGreaterEqual(len(self.envios), CICLOS,
+AssertionError: 0 not greater than or equal to 4 : o log da B mostrou 0 ciclo(s) de 4
+
+----------------------------------------------------------------------
+Ran 7 tests in 27.743s
+
+FAILED (failures=7, skipped=1)
