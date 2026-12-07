@@ -311,8 +311,21 @@ $env:PLACA_A = "async"; python -m unittest discover -s testes -p "test_async_api
 
 ## 4.3 Implementação
 
-* Arquivos modificados:
+* Arquivos:
+  * `lib/uart_assincrona/`: a emulação da API assíncrona.
+  * `src/async_api.c`: o exemplo oficial, com o prefixo `uart_assinc_` e as mudanças abaixo.
+  * `CMakeLists.txt` e `async_api.conf`: a biblioteca entra no firmware da etapa 2, e o log sai sem cores.
 * Motivos/Justificativas:
+  * **Recepção na emulação:** a interrupção de recepção da UART fica sempre ligada. Com o RX "desligado", o byte é descartado. Com ele ligado, o byte vai para o buffer atual, e um `k_timer` é reiniciado com o timeout.
+    * Se o timer vence, os bytes ainda não entregues saem num `UART_RX_RDY`.
+    * Se o buffer enche, os bytes saem num `UART_RX_RDY`, o buffer é liberado (`UART_RX_BUF_RELEASED`) e o próximo entra no lugar, com um novo `UART_RX_BUF_REQUEST`.
+    * Sem próximo buffer, o RX para (`UART_RX_DISABLED`).
+  * **Transmissão na emulação:** a interrupção põe um byte por vez na UART. No fim do buffer, ela desliga a interrupção de TX e avisa `UART_TX_DONE`. O callback pode começar o próximo envio ali mesmo, como faz o exemplo com a fila do `-EBUSY`.
+  * **Uma trava (`k_spinlock`)** protege o estado contra a interrupção quando a thread principal liga ou desliga o RX ou começa um envio. Os callbacks são chamados fora da trava, porque podem chamar a biblioteca de novo.
+  * **`K_FIFO_DEFINE`:** no exemplo, a fila do `-EBUSY` fica sem iniciar.
+  * **Log sem cores** (`CONFIG_LOG_BACKEND_SHOW_COLOR=n`): o PC lê o log como texto puro.
+  * **LED verde no `UART_TX_DONE`**, com a mesma `lib/led_status` da etapa 1.
+  * **Números aleatórios:** o gerador é o de teste (`TEST_RANDOM_GENERATOR`), como no exemplo. O build avisa que ele não é seguro, o que não importa para sortear de 1 a 4 pacotes.
 
 ## 4.4 Evidências de Funcionamento
 

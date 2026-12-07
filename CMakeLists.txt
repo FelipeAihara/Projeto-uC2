@@ -29,4 +29,8 @@ if(CONFIG_FIRMWARE_ECHO_BOT OR CONFIG_FIRMWARE_ASYNC_API)
   target_include_directories(app PRIVATE lib/led_status)
 endif()
 
-# Quando lib/uart_assincrona existir (etapa 2), acrescente-a do mesmo jeito.
+# API assíncrona da UART emulada sobre a UART por interrupção (etapa 2)
+if(CONFIG_FIRMWARE_ASYNC_API)
+  target_sources(app PRIVATE lib/uart_assincrona/uart_assincrona.c)
+  target_include_directories(app PRIVATE lib/uart_assincrona)
+endif()

@@ -20,7 +20,10 @@
    - As funções de leitura do log foram conferidas com linhas sintéticas no formato do Zephyr: hexdump de 16 bytes por linha, minúsculo, com `|`.
    - Casos na seção 4 do README.
 2. **Fase vermelha (feito em 07/12):** com o esqueleto do async na B e a ponte na A, conferidos na flash, o CT1 ao CT6 e o CT8 falharam sem log de ciclo, e o CT7 ficou como *skipped*.
-3. Implementação: `lib/uart_assincrona` (a API assíncrona emulada sobre a UART por interrupção, decisão 1) e `src/async_api.c`, com base em `samples/drivers/uart/async_api`. Os dois entram no `CMakeLists.txt`. Commit.
+3. **Implementação (feito em 07/12):**
+   - **`lib/uart_assincrona`:** prefixo `uart_assinc_`, com os tipos `struct uart_event` do próprio Zephyr, que existem sem `CONFIG_UART_ASYNC_API`. A interrupção de RX fica sempre ligada e descarta os bytes com o RX desligado. O timeout é um `k_timer`, com ticks de 100 µs, e só atende uma UART.
+   - **`src/async_api.c`:** o exemplo com o prefixo trocado. A fila foi criada com `K_FIFO_DEFINE`, porque no exemplo ela fica sem iniciar, e o verde pisca no `UART_TX_DONE`.
+   - **`async_api.conf`:** `CONFIG_LOG_BACKEND_SHOW_COLOR=n`.
 4. Fase verde, evidências em `docs/evidence/async_api/`, seção 4 do README e diagrama D2. Commit.
 
 **Placa A trocada em 07/12, depois do passo 3.** A nova tem a série `0200000027944E450026301565600027D841000097969900` (COM11). Ela veio com o firmware de outro projeto (`[PLACA 1] Pronta (destino = placa 2)`, Zephyr 4.5.0-660), apagado com a autorização do usuário, e recebeu a ponte. Revalidação: os fios cruzados estão ligados nos dois sentidos, e os nove casos do echo bot passaram de novo (`docs/evidence/echo_bot/revalidacao_placa_a_nova/`). A A antiga, `…0028…`, é a placa do servo_tracker.
